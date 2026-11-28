@@ -253,6 +253,35 @@ pub mod codes {
         SCHEMA_VERSION = (L1, 6, "unsupported DocIR schema version");
         /// A JSON number that cannot be represented (NaN, infinity) was passed to the canonical writer.
         JSON_NUMBER = (L1, 7, "JSON number not representable");
+        /// An image with a zero side, more pixels than the buffer allows, or sample data whose length does not match its size.
+        IMAGE_SIZE = (L1, 8, "invalid image size");
+        /// A parameter of an image operation is out of range: a window, radius, angle, fill value or kernel.
+        IMAGE_ARGUMENT = (L1, 9, "invalid image-operation argument");
+
+        /// The bytes start with no signature of any format this build knows.
+        UNKNOWN_FORMAT = (L2, 1, "unrecognised image format");
+        /// The format is recognised (GIF, BMP, JPEG 2000 and others) but this build does not decode it.
+        UNSUPPORTED_FORMAT = (L2, 2, "unsupported image format");
+        /// The file uses a feature of a supported format that this build does not decode (for example arithmetic-coded JPEG).
+        UNSUPPORTED_FEATURE = (L2, 3, "unsupported feature");
+        /// The data ends before the image is complete.
+        TRUNCATED = (L2, 4, "truncated image data");
+        /// A structure is inconsistent, a code is invalid or a checksum fails.
+        CORRUPT = (L2, 5, "corrupt image data");
+        /// The declared image has more pixels than the limit allows.
+        LIMIT_PIXELS = (L2, 6, "pixel limit exceeded");
+        /// Decoding would need more memory than the limit allows.
+        LIMIT_MEMORY = (L2, 7, "memory limit exceeded");
+        /// The file holds more frames, pages or images than the limit allows.
+        LIMIT_FRAMES = (L2, 8, "frame limit exceeded");
+        /// The decoded data is larger than the input by more than the limit allows (a decompression bomb).
+        LIMIT_RATIO = (L2, 9, "decompression ratio exceeded");
+        /// A structural count (tags, chunks, markers, tables or nesting) is larger than the limit allows.
+        LIMIT_STRUCTURE = (L2, 10, "structure limit exceeded");
+        /// Decoding did not finish within its time limit.
+        DEADLINE = (L2, 11, "time limit exceeded");
+        /// The frame or page asked for is not in the file.
+        NO_SUCH_FRAME = (L2, 12, "no such frame");
 
         /// A quality contract could not be parsed.
         CONTRACT_PARSE = (L4, 1, "contract parse error");

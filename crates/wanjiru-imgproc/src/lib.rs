@@ -1,8 +1,13 @@
-//! `wanjiru-imgproc`: image buffers and operations: resample, grey, binarise, deskew, components, morphology (L1 Core).
+//! `wanjiru-imgproc`: image buffers and pure image computation (L1 Core).
 //!
-//! Contract only. Implemented in Phase 2. The contract is in `CONTRACT.md`; nothing in this crate is stable yet.
+//! Every operation works under the pixel-centre convention of `wanjiru-types`, takes and returns
+//! [`Image`] buffers whose sizes are checked once ([`buffer`]), and uses no unsafe code. The contract is
+//! in `CONTRACT.md`.
 
 #![forbid(unsafe_code)]
 
-/// The phase of the build plan in which this crate first receives working code.
-pub const FIRST_WORKING_PHASE: u8 = 2;
+pub mod buffer;
+pub mod orient;
+
+pub use buffer::{Grey, Image, MAX_PIXELS, PixelFormat, Rgb};
+pub use orient::Orientation;

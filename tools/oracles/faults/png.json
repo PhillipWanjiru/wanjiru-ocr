@@ -1,0 +1,380 @@
+[
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "over_white rounding",
+  "old": "((c as u32 * a as u32 + 255 * (255 - a as u32) + 127) / 255) as u8",
+  "new": "((c as u32 * a as u32 + 255 * (255 - a as u32)) / 255) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "narrow16 rounding",
+  "old": "((v as u32 * 255 + 32767) / 65535) as u8",
+  "new": "((v as u32 * 255) / 65535) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "paeth tie-break",
+  "old": "let predictor = if pa <= pb && pa <= pc {",
+  "new": "let predictor = if pa < pb && pa < pc {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "paeth second tie-break",
+  "old": "} else if pb <= pc {\n                        b",
+  "new": "} else if pb < pc {\n                        b"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "average rounds up",
+  "old": "let mean = (u16::from(row[i - unit]) + u16::from(above[i])) >> 1;",
+  "new": "let mean = (u16::from(row[i - unit]) + u16::from(above[i]) + 1) >> 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "average first pixel",
+  "old": "row[i] = row[i].wrapping_add(above[i] >> 1);",
+  "new": "row[i] = row[i].wrapping_add(above[i]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "average without row above",
+  "old": "row[i] = row[i].wrapping_add(row[i - unit] >> 1);",
+  "new": "row[i] = row[i].wrapping_add(row[i - unit]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "up filter ignored",
+  "old": "for (x, &b) in row.iter_mut().zip(above) {\n                    *x = x.wrapping_add(b);",
+  "new": "for (x, &b) in row.iter_mut().zip(above) {\n                    *x = x.wrapping_add(b & 0xFE);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "sub filter distance",
+  "old": "row[i] = row[i].wrapping_add(row[i - unit]);\n            }\n        }\n        2 =>",
+  "new": "row[i] = row[i].wrapping_add(row[i - 1]);\n            }\n        }\n        2 =>"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "paeth first bytes",
+  "old": "for i in 0..unit.min(len) {\n                    row[i] = row[i].wrapping_add(above[i]);\n                }\n                for i in unit..len {\n                    let a",
+  "new": "for i in 0..unit.min(len) {\n                    row[i] = row[i].wrapping_add(0);\n                }\n                for i in unit..len {\n                    let a"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "paeth without row above",
+  "old": "// With nothing above, the Paeth predictor is always the byte to the left.\n            None => {\n                for i in unit..len {\n                    row[i] = row[i].wrapping_add(row[i - unit]);",
+  "new": "// With nothing above, the Paeth predictor is always the byte to the left.\n            None => {\n                for i in unit..len {\n                    row[i] = row[i].wrapping_add(0);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "filter type 5 accepted",
+  "old": "other => return Err(corrupt(format!(\"a row uses the filter type {other}\"))),",
+  "new": "_ => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "adam7 pass 2 step",
+  "old": "(4, 0, 8, 8),\n    (0, 4, 4, 8),",
+  "new": "(4, 0, 8, 4),\n    (0, 4, 4, 8),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "adam7 pass 4 offset",
+  "old": "(2, 0, 4, 4),\n    (0, 2, 2, 4),",
+  "new": "(2, 0, 4, 4),\n    (0, 1, 2, 4),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "adam7 last pass",
+  "old": "(1, 0, 2, 2),\n    (0, 1, 1, 2),",
+  "new": "(1, 0, 2, 2),\n    (0, 1, 2, 2),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "adam7 skip empty passes",
+  "old": "(width > 0 && height > 0).then_some(Pass {",
+  "new": "(width > 0 || height > 0).then_some(Pass {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "sub-byte shift",
+  "old": "let shift = 8 - usize::from(depth) * (1 + i % per_byte);",
+  "new": "let shift = usize::from(depth) * (i % per_byte);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "grey scale factor",
+  "old": "let scale = (255 / ((1_u16 << depth) - 1)) as u8;",
+  "new": "let scale = (256 / (1_u16 << depth)) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "palette all-grey test",
+  "old": "if palette.iter().all(|c| c[0] == c[1] && c[1] == c[2]) {",
+  "new": "if palette.iter().any(|c| c[0] == c[1] && c[1] == c[2]) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "palette alpha default",
+  "old": "let a = alphas.get(i).copied().unwrap_or(255);",
+  "new": "let a = alphas.get(i).copied().unwrap_or(0);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "palette index bound",
+  "old": "if usize::from(highest) >= entries && width > 0 {",
+  "new": "if usize::from(highest) > entries && width > 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trailer exif only when none yet",
+  "old": "b\"eXIf\" if chunk.crc_ok && meta.orientation.is_none() => {",
+  "new": "b\"eXIf\" if chunk.crc_ok && false => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "phys unit",
+  "old": "if chunk.data.len() == 9 && chunk.data[8] == 1 {",
+  "new": "if chunk.data.len() == 9 && chunk.data[8] <= 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "density prefers exif",
+  "old": "density: meta.density.or(meta.exif_density),",
+  "new": "density: meta.exif_density.or(meta.density),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trns grey mask",
+  "old": "trns_grey = Some(u16::from_be_bytes([t[0], t[1]]) & depth_mask);",
+  "new": "trns_grey = Some(u16::from_be_bytes([t[0], t[1]]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trns rgb mask",
+  "old": "u16::from_be_bytes([t[0], t[1]]) & depth_mask,\n                        u16::from_be_bytes([t[2], t[3]]) & depth_mask,",
+  "new": "u16::from_be_bytes([t[0], t[1]]),\n                        u16::from_be_bytes([t[2], t[3]]) & depth_mask,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "grey 16 trns compare",
+  "old": "*out = if self.trns_grey == Some(v) {\n                        255",
+  "new": "*out = if false {\n                        255"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "grey 8 trns compare",
+  "old": "*out = if u16::from(g) == t { 255 } else { g };",
+  "new": "*out = g;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "rgb 8 trns one channel",
+  "old": "&& u16::from(s[1]) == t[1]\n                            && u16::from(s[2]) == t[2];",
+  "new": "&& u16::from(s[1]) == t[1];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "rgb 16 trns compare",
+  "old": "if self.trns_rgb == Some(v) {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "rgba16 alpha from wrong bytes",
+  "old": "let a = narrow16(u16::from_be_bytes([s[6], s[7]]));",
+  "new": "let a = narrow16(u16::from_be_bytes([s[0], s[1]]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "grey alpha 16 composite",
+  "old": "let a = narrow16(u16::from_be_bytes([s[2], s[3]]));\n                    *out = over_white(g, a);",
+  "new": "*out = over_white(g, 255);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "filter unit for 16 bits",
+  "old": "let bytes = self.bits_per_pixel() / 8;",
+  "new": "let bytes = self.bits_per_pixel() / 16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "row bytes rounding",
+  "old": "(u64::from(width) * self.bits_per_pixel() as u64).div_ceil(8)",
+  "new": "(u64::from(width) * self.bits_per_pixel() as u64) / 8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "depth 16 for palette",
+  "old": "3 => (Colour::Palette, &[1, 2, 4, 8]),",
+  "new": "3 => (Colour::Palette, &[1, 2, 4, 8, 16]),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "depth 2 for rgb",
+  "old": "2 => (Colour::Rgb, &[8, 16]),",
+  "new": "2 => (Colour::Rgb, &[2, 8, 16]),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "unknown critical chunk",
+  "old": "if chunk.is_critical() {\n        return Err(WnjError::new(\n            codes::UNSUPPORTED_FEATURE,",
+  "new": "if chunk.is_critical() && false {\n        return Err(WnjError::new(\n            codes::UNSUPPORTED_FEATURE,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "idat crc not checked",
+  "old": "if !chunk.crc_ok {\n                    return Err(corrupt(\"the checksum of an IDAT chunk fails\"));\n                }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "plte crc not checked",
+  "old": "if !chunk.crc_ok {\n        return Err(corrupt(\"the checksum of PLTE fails\"));\n    }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "ihdr crc not checked",
+  "old": "if !ihdr.crc_ok {\n        return Err(corrupt(\"the checksum of IHDR fails\"));\n    }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "ancillary crc not checked",
+  "old": "if !chunk.crc_ok {\n        warnings.push(Warning::new(\n            \"png.chunk-checksum\",",
+  "new": "if false {\n        warnings.push(Warning::new(\n            \"png.chunk-checksum\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "chunk length limit",
+  "old": "if length > 0x7FFF_FFFF {",
+  "new": "if length > 0xFFFF_FFFF {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "chunk type letters",
+  "old": "if !kind.iter().all(u8::is_ascii_alphabetic) {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "short image data accepted",
+  "old": "if inflated.data.len() < raw_size {",
+  "new": "if inflated.data.len() + 1 < raw_size {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "missing iend is an error",
+  "old": "\"png.missing-iend\",\n                \"the file ends without an IEND chunk\",",
+  "new": "\"png.missing-iend-x\",\n                \"the file ends without an IEND chunk\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "second IHDR accepted",
+  "old": "b\"IHDR\" => return Err(corrupt(\"a second IHDR chunk\")),",
+  "new": "b\"IHDR\" => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "palette required",
+  "old": "return Err(corrupt(\"a palette image has no PLTE chunk\"));",
+  "new": "return Err(corrupt(\"x\")); #"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "palette too long truncated",
+  "old": "entries.truncate(most);",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "plte length rule",
+  "old": "chunk.data.len() % 3 != 0 || chunk.data.len() > 3 * 256",
+  "new": "chunk.data.len() % 3 != 0"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "icc compression method",
+  "old": "if data.get(name_end + 1) != Some(&0) {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "icc name search window",
+  "old": "data.iter().take(80).position(|&b| b == 0)",
+  "new": "data.iter().take(2).position(|&b| b == 0)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "extra data warning",
+  "old": "if inflated.consumed < compressed.len() {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "interlaced scratch size",
+  "old": "vec_zeroed(pass_width * out_channels)?\n        } else {",
+  "new": "vec_zeroed(pass_width * out_channels + 1)?\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "missing-iend only when idat seen",
+  "old": "if idat.is_empty() {\n                return Err(truncated(\"the file ends before any image data\"));\n            }\n            break pos;",
+  "new": "break pos;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "iend before data",
+  "old": "if idat.is_empty() {\n                    return Err(corrupt(\"IEND comes before any image data\"));\n                }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trailing data warning",
+  "old": "if next < bytes.len() {",
+  "new": "if next + 1 < bytes.len() {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trns on alpha types",
+  "old": "Colour::GreyAlpha | Colour::Rgba => false,\n            };",
+  "new": "Colour::GreyAlpha | Colour::Rgba => true,\n            };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "trns palette length",
+  "old": "Colour::Palette => chunk.data.len() <= 256,",
+  "new": "Colour::Palette => chunk.data.len() <= 255,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "idat join",
+  "old": "for part in &idat {\n            joined.extend_from_slice(part);\n        }",
+  "new": "for part in idat.iter().rev() {\n            joined.extend_from_slice(part);\n        }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "image size check",
+  "old": "budget.check_image(u64::from(header.width), u64::from(header.height))?;\n    let raw_size",
+  "new": "let raw_size"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "ratio check",
+  "old": "budget.produce(raw_size as u64)?;",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "image memory reserve",
+  "old": "budget.reserve(image_bytes as u64)?;",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/png.rs",
+  "name": "structure count",
+  "old": "budget.structure(1)?;\n        match &chunk.kind {\n            b\"IDAT\"",
+  "new": "match &chunk.kind {\n            b\"IDAT\""
+ }
+]

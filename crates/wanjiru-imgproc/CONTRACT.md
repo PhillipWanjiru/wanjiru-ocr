@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Layer | L1 Core (may depend on L0; pure computation) |
-| Status | Contract only. Implemented in Phase 2. |
+| Status | Implemented in part (Phase 2, in progress): image buffers and EXIF orientation. The operations listed under Public API follow in this phase. |
 | First working code | Phase 2 |
 | Unsafe zone | no |
 
@@ -15,11 +15,12 @@ Pure image computation under the pixel-centre convention: image buffers, colour 
 
 ## Public API
 
-Planned. Nothing is stable until the exit check of the phase that implements the crate.
+Implemented so far:
 
-- `Image<P>` buffers for grey and RGB with stride and bounds checks.
-- `resample`, `to_grey`, `sauvola`, `estimate_skew`, `deskew`, `label_components`, `erode`, `dilate`.
-- Each geometric operation returns `(Image, Affine<A, B>)`.
+- `Image<P>` over `Grey` and `Rgb` (8-bit samples, row-major, no padding): `new`, `filled`, `from_raw`, `row`, `row_mut`, `pixel`, `set_pixel`, `as_raw`, `into_raw`; sizes are checked once (both sides at least 1, at most `MAX_PIXELS` = 2^28 pixels, data length exact) and allocation is fallible (`WNJ-E1008`).
+- `Orientation` (EXIF 1 to 8): `from_exif`, `exif_value`, `swaps_axes`, `inverse`, `output_size`, `map_pixel`, `affine`, `apply`.
+
+Planned in this phase: `resample`, `to_grey`, illumination flattening, `sauvola`, `estimate_skew`, `deskew`, `label_components`, morphology, `quality`. Each geometric operation returns `(Image, Affine<A, B>)`.
 
 ## Invariants
 
@@ -32,9 +33,9 @@ Planned. Nothing is stable until the exit check of the phase that implements the
 
 What the crate is checked against, independently of its own tests:
 
-- Golden hashes of every operation on the synthetic test set (`tests/determinism`).
+- Golden hashes of every operation on the synthetic test set (a test directory that arrives with the operations).
 - Metamorphic: four 90-degree rotations are the identity; scale-up then scale-down bounded error; skew estimate recovers a known applied rotation within 0.05 degrees.
-- Cross-check against OpenCV or Pillow in `tests/oracles` (offline, tolerance stated per operation).
+- Cross-check against OpenCV, SciPy, scikit-image and Pillow, with vectors from tools/oracles (offline, tolerance stated per operation). `Orientation` is checked against Pillow's `ImageOps.exif_transpose` on all eight values, and by property: every orientation's inverse undoes it pixel for pixel, and `affine` carries pixel centres exactly where `apply` puts the pixels.
 
 ## Budget
 

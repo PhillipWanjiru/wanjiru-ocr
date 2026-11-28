@@ -46,6 +46,7 @@ name = "wanjiru-codecs"
 version = "0.1.0"
 dependencies = [
  "wanjiru-imgproc",
+ "wanjiru-math",
  "wanjiru-types",
 ]
 

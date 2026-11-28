@@ -19,6 +19,20 @@ the registry in `crates/wanjiru-types/src/error.rs` and write the file again:
 | `WNJ-E1005` | L1 core | invalid confidence | A confidence outside `[0, 1]`, or not a number. |
 | `WNJ-E1006` | L1 core | unsupported DocIR schema version | A DocIR document declares a schema version this build does not read. |
 | `WNJ-E1007` | L1 core | JSON number not representable | A JSON number that cannot be represented (NaN, infinity) was passed to the canonical writer. |
+| `WNJ-E1008` | L1 core | invalid image size | An image with a zero side, more pixels than the buffer allows, or sample data whose length does not match its size. |
+| `WNJ-E1009` | L1 core | invalid image-operation argument | A parameter of an image operation is out of range: a window, radius, angle, fill value or kernel. |
+| `WNJ-E2001` | L2 I/O and runtime | unrecognised image format | The bytes start with no signature of any format this build knows. |
+| `WNJ-E2002` | L2 I/O and runtime | unsupported image format | The format is recognised (GIF, BMP, JPEG 2000 and others) but this build does not decode it. |
+| `WNJ-E2003` | L2 I/O and runtime | unsupported feature | The file uses a feature of a supported format that this build does not decode (for example arithmetic-coded JPEG). |
+| `WNJ-E2004` | L2 I/O and runtime | truncated image data | The data ends before the image is complete. |
+| `WNJ-E2005` | L2 I/O and runtime | corrupt image data | A structure is inconsistent, a code is invalid or a checksum fails. |
+| `WNJ-E2006` | L2 I/O and runtime | pixel limit exceeded | The declared image has more pixels than the limit allows. |
+| `WNJ-E2007` | L2 I/O and runtime | memory limit exceeded | Decoding would need more memory than the limit allows. |
+| `WNJ-E2008` | L2 I/O and runtime | frame limit exceeded | The file holds more frames, pages or images than the limit allows. |
+| `WNJ-E2009` | L2 I/O and runtime | decompression ratio exceeded | The decoded data is larger than the input by more than the limit allows (a decompression bomb). |
+| `WNJ-E2010` | L2 I/O and runtime | structure limit exceeded | A structural count (tags, chunks, markers, tables or nesting) is larger than the limit allows. |
+| `WNJ-E2011` | L2 I/O and runtime | time limit exceeded | Decoding did not finish within its time limit. |
+| `WNJ-E2012` | L2 I/O and runtime | no such frame | The frame or page asked for is not in the file. |
 | `WNJ-E4001` | L4 orchestration | contract parse error | A quality contract could not be parsed. |
 | `WNJ-E4002` | L4 orchestration | contract invalid | A quality contract has a key or value the harness does not know. |
 | `WNJ-E4003` | L4 orchestration | duplicate document id | Two documents in one corpus share an identifier. |

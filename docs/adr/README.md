@@ -17,9 +17,10 @@ are short on purpose. The code says *how*; these say *why*.
 | [009](009-permissive-licence-per-model-licences.md) | A permissive licence for the code; each model, dataset and font keeps its own | Proposed |
 | [010](010-ctc-primary-generators-behind-a-verifier.md) | A CTC recogniser is primary; generative readers only behind the optical verifier | Proposed |
 | [011](011-same-layer-exceptions.md) | Same-layer dependencies: the kernel crate and the surfaces | Proposed |
+| [012](012-in-house-safe-decoders-checked-against-references.md) | Image and PDF decoders are written in-house in safe Rust and checked against the reference libraries | Proposed |
 
 ADR-001 to 010 are the initial decision set of the blueprint (Appendix B.3). ADR-011 was found while
-writing the layer checker.
+writing the layer checker; ADR-012 while writing the codecs.
 
 ## Statuses
 
