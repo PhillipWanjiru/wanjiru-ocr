@@ -70,14 +70,23 @@ def cases():
     add("png-signature-only", SIG, "default", TRUNCATED)
     add("png-truncated-ihdr", SIG + struct.pack(">I", 13) + b"IHDR\0\0", "default", TRUNCATED)
     add("png-ihdr-length-12", SIG + chunk(b"IHDR", bytes(12)), "default", CORRUPT)
-    add("png-ihdr-bad-crc", SIG + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0), crc=0x12345678) + chunk(b"IEND", b""), "default", CORRUPT)
+    good_2x2 = zlib.compress(image_data(2, 2, 24))
+    add("png-ihdr-bad-crc", SIG + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0), crc=0x12345678)
+        + chunk(b"IDAT", good_2x2) + chunk(b"IEND", b""), "default", CORRUPT)
     add("png-first-chunk-not-ihdr", SIG + chunk(b"tEXt", b"a\0b") + ihdr(2, 2), "default", CORRUPT)
     add("png-zero-width", png(0, 2, data=b""), "default", CORRUPT)
     add("png-zero-height", png(2, 0, data=b""), "default", CORRUPT)
     add("png-width-over-2-31", png(0x80000000, 1, data=b"\0"), "default", CORRUPT)
     add("png-bad-colour-type", png(2, 2, colour=5, data=b"\0" * 20), "default", CORRUPT)
-    add("png-depth-4-for-rgb", png(2, 2, depth=4, colour=2, data=b"\0" * 20), "default", CORRUPT)
-    add("png-depth-16-for-palette", png(2, 2, depth=16, colour=3, data=b"\0" * 20), "default", CORRUPT)
+    # Every (colour type, depth) pair the specification forbids, with image data of the right size and a
+    # palette where one is needed, so that a decoder which accepted the pair would decode it.
+    allowed = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
+    for colour in (0, 2, 3, 4, 6):
+        for depth in (1, 2, 4, 8, 16):
+            if depth in allowed[colour]:
+                continue
+            before = chunk(b"PLTE", bytes(3)) if colour == 3 else b""
+            add(f"png-colour-{colour}-depth-{depth}", png(2, 2, depth=depth, colour=colour, extra_before=before), "default", CORRUPT)
     add("png-depth-3", png(2, 2, depth=3, colour=0, data=b"\0" * 20), "default", CORRUPT)
     add("png-compression-method-1", png(2, 2, ihdr_bytes=ihdr(2, 2, comp=1)), "default", CORRUPT)
     add("png-filter-method-1", png(2, 2, ihdr_bytes=ihdr(2, 2, filt=1)), "default", CORRUPT)
@@ -91,6 +100,10 @@ def cases():
     add("png-3000-square-over-the-small-limit", png(3000, 3000, colour=0, data=b"\0" * 10), "small", LIMIT_PIXELS)
     add("png-lying-header-ratio", png(4096, 4096, colour=2, data=b"\0" * 10), "default", LIMIT_RATIO)
     add("png-memory-tight", png(100, 100, colour=2), "tight", LIMIT_MEMORY)
+    # The memory limit applies to the picture the header declares, before any data is read: this 1-bit image
+    # becomes 50 000 bytes of grey (the "tight" limit is 20 000) and its data is not even a zlib stream, so a
+    # decoder that looked at the data first would answer CORRUPT.
+    add("png-memory-checked-before-the-data", png(500, 100, depth=1, colour=0, idat_parts=[b"not zlib"]), "tight", LIMIT_MEMORY)
 
     # PNG: the image data.
     ok_raw = image_data(4, 4, 24)
@@ -111,6 +124,7 @@ def cases():
         "default", TRUNCATED)
     add("png-no-idat", SIG + ihdr(4, 4) + chunk(b"IEND", b""), "default", CORRUPT)
     add("png-no-idat-eof", SIG + ihdr(4, 4), "default", TRUNCATED)
+    add("png-no-idat-eof-palette", SIG + ihdr(4, 4, depth=8, colour=3), "default", TRUNCATED)
     add("png-second-ihdr", SIG + ihdr(4, 4) + ihdr(4, 4) + chunk(b"IDAT", stream) + chunk(b"IEND", b""), "default", CORRUPT)
     add("png-filter-type-5", png(4, 4, data=image_data(4, 4, 24, filter_byte=5)), "default", CORRUPT)
     add("png-filter-type-255", png(4, 4, data=image_data(4, 4, 24, filter_byte=255)), "default", CORRUPT)

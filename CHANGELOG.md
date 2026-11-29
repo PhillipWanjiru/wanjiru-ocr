@@ -5,6 +5,29 @@ once it has a release; until then every `0.x` version may change anything.
 
 ## [Unreleased]
 
+### Added (Phase 2, in progress: see the page)
+
+- `wanjiru-imgproc`: the image buffer (`Image`, 8-bit grey and RGB, checked sizes) and EXIF orientation with its
+  eight transforms, applied once and recorded in the transform chain.
+- `wanjiru-codecs`: format sniffing, decoding limits (pixels, memory, frames, expansion ratio, structure, time) in
+  one `Budget` that every allocation goes through, an EXIF reader, CRC-32 and Adler-32, a DEFLATE/zlib inflater
+  that accepts and rejects exactly what zlib does, and a PNG decoder (all colour types and depths, Adam7,
+  transparency, palettes, ICC and density, APNG default image, stable warnings for damaged ancillary data).
+- Error codes `WNJ-E1008`, `E1009` and `E2001` to `E2012` (`docs/errors.md`).
+- Independent oracles and corpora: DEFLATE against Python's zlib on 1,200 streams and 8,192 damaged copies; PNG
+  against ground truth no decoder produced (210 files) with Pillow, libpng (through OpenCV) and ImageMagick as
+  witnesses; 76 hostile files; damage fuzzing of every valid PNG.
+- `tools/oracles/mutate.py` and 63 planted faults in the PNG decoder, all caught by the tests (`docs/lab`).
+- ADR-012 (in-house safe decoders checked against reference decoders), proposed.
+
+### Fixed
+
+- The `nightly` workflow's mutation job failed on all 23 scheduled runs since 2026-11-07: its script read cargo's
+  text and the workflow turns on coloured output. The script now asks for no colour and strips escape codes
+  (`docs/lab/2026-11-29.md`, 3).
+- A let chain in `wanjiru-codecs` needed Rust 1.88; the declared minimum is 1.85. The informational `ci` job for
+  the minimum version had caught it (`docs/lab/2026-11-29.md`, 4).
+
 ### Added (Phase 1, the foundation)
 
 - A workspace of 25 crates in six layers, each with a `CONTRACT.md` (`crates/*`). Five have code:
@@ -27,8 +50,8 @@ once it has a release; until then every `0.x` version may change anything.
   and manifest of the planned golden set; `docs/budgets.md` with eight measured entries; `docs/lab` notes.
 - Discovery research plan, interview guide, consent-form template and competitive-audit protocol; personas,
   jobs, journey map and success metrics written as hypotheses (`design/`).
-- Continuous-integration workflows (`ci`, `security`, `nightly`) and a Dependabot configuration, not yet run on
-  GitHub.
+- Continuous-integration workflows (`ci`, `security`, `nightly`) and a Dependabot configuration. (First run on
+  GitHub: 2026-11-06; see Fixed.)
 - Placeholder folders for later phases (`apps/`, `training/`, `models/`, `include/`, `tests/`, `fuzz/`, `benches/`,
   `examples/`, `packaging/`), each saying what will live there and why it is empty.
 - `docs/open-inputs.md`: the owner's open questions, moved out of the README, which is now short and technical.

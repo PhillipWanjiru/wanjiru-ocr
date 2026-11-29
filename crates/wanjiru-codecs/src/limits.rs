@@ -231,16 +231,15 @@ impl Budget {
 
     /// Fail if the deadline has passed. Cheap; call it at least once per row or block.
     pub fn tick(&self) -> Result<()> {
-        if let Some(limit) = self.limits.deadline
-            && self.started.elapsed() > limit
-        {
-            return Err(WnjError::new(
+        // No `if let ... && ...` here: let chains need Rust 1.88 and the declared minimum is 1.85.
+        match self.limits.deadline {
+            Some(limit) if self.started.elapsed() > limit => Err(WnjError::new(
                 codes::DEADLINE,
                 ErrorKind::ResourceLimit,
                 format!("decoding took longer than {limit:?}"),
-            ));
+            )),
+            _ => Ok(()),
         }
-        Ok(())
     }
 }
 

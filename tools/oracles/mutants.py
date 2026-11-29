@@ -26,6 +26,7 @@ and fails the run, so that a refactor cannot quietly turn this check into a no-o
 import atexit
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -70,7 +71,14 @@ def failures(output):
     return unit, golden
 
 
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
 def run_tests():
+    # This script reads cargo's plain text ("Running ...", "test x ... FAILED"). ci.yml and nightly.yml set
+    # CARGO_TERM_COLOR=always, which puts colour codes into exactly those lines: every fault was then reported
+    # as "not in a way this script can attribute" and the nightly run failed from its first day. Ask for no
+    # colour, and strip whatever still arrives.
     result = subprocess.run(
         ["cargo", "test", "--offline", "-p", "wanjiru-eval", "--lib", "--test", "golden", "--no-fail-fast"],
         cwd=REPOSITORY,
@@ -78,9 +86,9 @@ def run_tests():
         stderr=subprocess.STDOUT,  # one stream, so that "Running ..." lines stay in front of their tests
         text=True,
         timeout=1800,
-        env=dict(os.environ),
+        env=dict(os.environ, CARGO_TERM_COLOR="never"),
     )
-    return result.returncode, result.stdout
+    return result.returncode, ANSI.sub("", result.stdout)
 
 
 def main():

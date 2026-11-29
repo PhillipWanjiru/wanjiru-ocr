@@ -16,8 +16,16 @@ png-zero-width	default	WNJ-E2005
 png-zero-height	default	WNJ-E2005
 png-width-over-2-31	default	WNJ-E2005
 png-bad-colour-type	default	WNJ-E2005
-png-depth-4-for-rgb	default	WNJ-E2005
-png-depth-16-for-palette	default	WNJ-E2005
+png-colour-2-depth-1	default	WNJ-E2005
+png-colour-2-depth-2	default	WNJ-E2005
+png-colour-2-depth-4	default	WNJ-E2005
+png-colour-3-depth-16	default	WNJ-E2005
+png-colour-4-depth-1	default	WNJ-E2005
+png-colour-4-depth-2	default	WNJ-E2005
+png-colour-4-depth-4	default	WNJ-E2005
+png-colour-6-depth-1	default	WNJ-E2005
+png-colour-6-depth-2	default	WNJ-E2005
+png-colour-6-depth-4	default	WNJ-E2005
 png-depth-3	default	WNJ-E2005
 png-compression-method-1	default	WNJ-E2005
 png-filter-method-1	default	WNJ-E2005
@@ -29,6 +37,7 @@ png-16384-by-16384-over-the-small-limit	small	WNJ-E2006
 png-3000-square-over-the-small-limit	small	WNJ-E2006
 png-lying-header-ratio	default	WNJ-E2009
 png-memory-tight	tight	WNJ-E2007
+png-memory-checked-before-the-data	tight	WNJ-E2007
 png-valid-4x4	default	ok
 png-idat-too-long	default	WNJ-E2005
 png-idat-one-byte-too-long	default	WNJ-E2005
@@ -43,6 +52,7 @@ png-idat-split-in-two	default	ok
 png-idat-split-by-another-chunk	default	WNJ-E2004
 png-no-idat	default	WNJ-E2005
 png-no-idat-eof	default	WNJ-E2004
+png-no-idat-eof-palette	default	WNJ-E2004
 png-second-ihdr	default	WNJ-E2005
 png-filter-type-5	default	WNJ-E2005
 png-filter-type-255	default	WNJ-E2005

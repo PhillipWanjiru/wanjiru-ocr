@@ -684,6 +684,9 @@ const fn narrow16(v: u16) -> u8 {
 
 impl Converter {
     fn new(header: &Header, meta: &Meta<'_>, warnings: &mut Vec<Warning>) -> Result<Self> {
+        // The colour key of a tRNS chunk is a sample value, 0 to 2^depth - 1. A key with bits above that is
+        // malformed and the specification gives no answer; libpng warns and compares the low bits, and so
+        // does this decoder (tests/corpora/png: trns-*-highbits).
         let depth_mask: u16 = if header.depth == 16 {
             0xFFFF
         } else {

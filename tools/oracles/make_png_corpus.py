@@ -8,7 +8,8 @@ header of png.rs. Nothing here reads a PNG to decide what is expected.
 
 Pillow and ImageMagick are then used only to check the *files*: `--verify` decodes each with Pillow and
 compares its raw samples with the ground truth (exact for 8 bits and below, high byte for 16-bit), and
-decodes each with ImageMagick to report how far its composited 8-bit output is from ours.
+decodes each with ImageMagick to report how far its composited 8-bit output is from ours. The colour keys of
+truecolour files are also checked against libpng itself, through OpenCV.
 
 Writes crates/wanjiru-codecs/tests/corpora/png/{*.png, manifest.tsv}.
 
@@ -243,7 +244,7 @@ def expected(spec, samples):
     if colour == 6:
         a = narrow(s[:, :, 3], depth)
         return "rgb", over_white(narrow(s[:, :, :3], depth), a[:, :, None])
-    palette = [list(c) for c in spec["plte"]]
+    palette = [list(c) for c in spec["plte"]][: 1 << depth]  # entries beyond the depth are dropped
     alphas = list(trns) if trns is not None else []
     table = []
     for i, (r, g, b) in enumerate(palette):
@@ -265,7 +266,10 @@ def specs():
     def add(**kw):
         nonlocal n
         n += 1
-        kw.setdefault("seed", 1000 + n)
+        # The samples of a case come from its name, not from its position: adding a case must not change the
+        # bytes of any other. (The first family below still uses the counter n for its filters and palettes;
+        # nothing is ever inserted before it.)
+        kw.setdefault("seed", 1000 + int.from_bytes(hashlib.sha256(kw["name"].encode()).digest()[:4], "big"))
         out.append(kw)
 
     # Every colour type and depth, interlaced or not, at three sizes, cycling through the filters.
@@ -306,6 +310,16 @@ def specs():
         add(name=f"trns-palette-d{depth}", w=29, h=13, depth=depth, colour=3, plte=plte, trns=alphas)
         add(name=f"trns-palette-all-d{depth}", w=29, h=13, depth=depth, colour=3, plte=plte,
             trns=bytes(rng.below(256) for _ in range(entries)))
+    # tRNS values with bits above the sample depth: libpng uses the low bits, and so does the decoder.
+    add(name="trns-grey-d8-highbits", w=19, h=11, depth=8, colour=0, trns=struct.pack(">H", 0x0105), keyed=True)
+    add(name="trns-grey-d4-highbits", w=19, h=11, depth=4, colour=0, trns=struct.pack(">H", 0x00F5), keyed=True)
+    add(name="trns-rgb-d8-highbits", w=19, h=11, depth=8, colour=2, trns=struct.pack(">HHH", 0x1205, 0x3407, 0x5609), keyed=True)
+    # tRNS where it is not allowed is ignored with a warning.
+    add(name="trns-on-rgba", w=19, h=11, depth=8, colour=6, trns=bytes(6), warn=["png.trns-ignored"])
+    add(name="trns-on-grey-alpha", w=19, h=11, depth=8, colour=4, trns=bytes(2), warn=["png.trns-ignored"])
+    # A palette longer than the depth allows is cut to what the indices can name (as libpng does).
+    add(name="palette-too-long-d2", w=23, h=9, depth=2, colour=3, index_max=3, warn=["png.palette-too-long"],
+        plte=[(0, 0, 0), (85, 85, 85), (170, 170, 170), (255, 255, 255), (255, 0, 0), (0, 255, 0), (0, 0, 255), (9, 8, 7)])
     # Palettes that are grey, short, and full.
     for depth in (1, 2, 4, 8):
         entries = 1 << depth
@@ -334,6 +348,7 @@ def specs():
     add(name="icc-bomb", **base, before=[(b"iCCP", b"bomb\0\0" + zlib.compress(bytes(20 << 20), 9))], warn=["png.icc-dropped"])
     add(name="ztxt-bomb", **base, before=[(b"zTXt", b"Title\0\0" + zlib.compress(bytes(20 << 20), 9))])
     add(name="extra-image-data", **base, idat_tail=b"junk after the zlib stream", warn=["png.extra-image-data"])
+    add(name="icc-bad-method", **base, before=[(b"iCCP", b"profile\0\x01" + zlib.compress(profile))], warn=["png.icc-dropped"])
     add(name="icc-bad-stream", **base, before=[(b"iCCP", b"bad\0\0" + b"not zlib data")], warn=["png.icc-dropped"])
     for orientation in range(1, 9):
         for big in (False, True):
@@ -351,6 +366,7 @@ def specs():
         before=[(b"acTL", struct.pack(">II", 2, 0))], after=[(b"fcTL", bytes(26)), (b"fdAT", bytes(8))], warn=["png.animated"])
     add(name="no-iend", omit_iend=True, **base, warn=["png.missing-iend"])
     add(name="trailing-after-iend", garbage=b"\0" * 33, **base, warn=["png.trailing-data"])
+    add(name="trailing-one-byte", garbage=b"\0", **base, warn=["png.trailing-data"])
     add(name="bad-ancillary-crc", **base, bad_crc=b"tEXt", before=[(b"tEXt", b"Comment\0damaged")], warn=[])
     add(name="bad-phys-crc", **base, bad_crc=b"pHYs", before=[(b"pHYs", struct.pack(">IIB", 11811, 11811, 1))],
         warn=["png.chunk-checksum"])
@@ -370,7 +386,7 @@ def sample_array(spec):
     channels = CHANNELS[colour]
     maxval = (1 << depth) - 1
     if colour == 3:
-        maxval = len(spec["plte"]) - 1
+        maxval = spec.get("index_max", len(spec["plte"]) - 1)
     s = make_samples(w, h, channels, maxval, spec["seed"])
     if spec.get("fixed"):
         vals = spec["fixed"]
@@ -383,6 +399,17 @@ def sample_array(spec):
         for i in range(0, w * h, 3):
             for c in range(channels):
                 s[i // w, i % w, c] = key[c] & mask
+        # near misses: the key with one channel changed by one, so that a comparison of fewer channels
+        # (or of the wrong bits) shows
+        near = 0
+        for i in range(1, w * h, 7):
+            if i % 3 == 0:
+                continue
+            for c in range(channels):
+                s[i // w, i % w, c] = key[c] & mask
+            c = near % channels  # each channel in turn, so that a comparison that skips one shows
+            s[i // w, i % w, c] = (s[i // w, i % w, c] + 1) & mask
+            near += 1
     return s
 
 
@@ -418,10 +445,43 @@ def build():
     return files, manifest, specs()
 
 
+def libpng_check(files, spec_list):
+    """libpng, reached through OpenCV: does it make the same pixels transparent as the expected output?
+
+    OpenCV passes tRNS to libpng for truecolour images and drops it for grey, so this covers the 8- and 16-bit
+    RGB files with a colour key, among them the one whose key has bits above the sample depth: libpng warns
+    "out-of-range samples" and then compares the low bits, which is what the decoder does. (The specification
+    gives a key's range as 0 to 2^depth - 1, so such a key is malformed and has no normative answer.)
+    """
+    try:
+        import cv2
+    except ImportError:
+        print("opencv is not installed: the libpng check of tRNS colour keys is skipped")
+        return 0
+    problems = checked = 0
+    for spec in spec_list:
+        if not (spec.get("keyed") and spec["colour"] == 2):
+            continue
+        mask = 0xFFFF if spec["depth"] == 16 else (1 << spec["depth"]) - 1
+        key = np.array([k & mask for k in struct.unpack(">HHH", spec["trns"])])
+        want = int((sample_array(spec) == key).all(axis=2).sum())
+        image = cv2.imdecode(np.frombuffer(files[spec["name"] + ".png"], dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+        got = int((image[:, :, 3] == 0).sum()) if image is not None and image.ndim == 3 and image.shape[2] == 4 else -1
+        checked += 1
+        if got != want:
+            problems += 1
+            print(f"libpng makes {got} pixels transparent in {spec['name']}; the expected output has {want}")
+    print(f"libpng (via OpenCV): {checked - problems} of {checked} colour-keyed RGB files make the expected pixels transparent")
+    return problems
+
+
 def verify(files, spec_list):
     """Check the files with Pillow (raw samples) and ImageMagick (composited output)."""
     from PIL import Image
-    odd = {"no-iend", "bad-ancillary-crc", "bad-phys-crc", "icc-bad-stream", "exif-unreadable", "ztxt-bomb", "icc-bomb"}
+    odd = {"no-iend", "bad-ancillary-crc", "bad-phys-crc", "icc-bad-stream", "icc-bad-method", "exif-unreadable", "ztxt-bomb", "icc-bomb"}
+    # tRNS keys with bits above the sample depth: libpng masks them (and says so) and so does the decoder;
+    # ImageMagick leaves those pixels opaque. The specification has no answer for them.
+    imagemagick_unmasked = {"trns-grey-d8-highbits", "trns-grey-d4-highbits", "trns-rgb-d8-highbits"}
     problems = 0
     checked = 0
     for spec in spec_list:
@@ -450,11 +510,12 @@ def verify(files, spec_list):
             problems += 1
             print(f"Pillow disagrees with the ground truth on {spec['name']} (mode {im.mode})")
     print(f"pillow: {checked - problems} of {checked} files decode to the ground-truth samples")
+    problems += libpng_check(files, spec_list)
     # ImageMagick: how far is its composited output from the expected one?
     worst, exact, total = 0, 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         for spec in spec_list:
-            if spec["name"] in odd:
+            if spec["name"] in odd or spec["name"] in imagemagick_unmasked:
                 continue
             path = os.path.join(tmp, "x.png")
             with open(path, "wb") as f:

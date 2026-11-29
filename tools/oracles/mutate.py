@@ -52,7 +52,9 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: sys.exit(130))
 
-    env = dict(os.environ, RUSTUP_TOOLCHAIN="stable")
+    # No colour codes in the text this script searches. The toolchain is the caller's: run it with the one the
+    # repository pins (rust-toolchain.toml), or set RUSTUP_TOOLCHAIN to the one you have.
+    env = dict(os.environ, CARGO_TERM_COLOR="never")
     counts = {"caught": 0, "did not compile": 0, "SURVIVED": 0, "equivalent": 0, "STALE": 0}
     survivors = []
     for i, fault in enumerate(faults):

@@ -278,8 +278,8 @@
  {
   "file": "crates/wanjiru-codecs/src/png.rs",
   "name": "palette required",
-  "old": "return Err(corrupt(\"a palette image has no PLTE chunk\"));",
-  "new": "return Err(corrupt(\"x\")); #"
+  "old": "let Some(entries) = &meta.palette else {",
+  "new": "let Some(entries) = &Some(vec![[0_u8, 0, 0]]) else {"
  },
  {
   "file": "crates/wanjiru-codecs/src/png.rs",
