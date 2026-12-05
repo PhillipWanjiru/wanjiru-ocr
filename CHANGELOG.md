@@ -12,12 +12,19 @@ once it has a release; until then every `0.x` version may change anything.
 - `wanjiru-codecs`: format sniffing, decoding limits (pixels, memory, frames, expansion ratio, structure, time) in
   one `Budget` that every allocation goes through, an EXIF reader, CRC-32 and Adler-32, a DEFLATE/zlib inflater
   that accepts and rejects exactly what zlib does, and a PNG decoder (all colour types and depths, Adam7,
-  transparency, palettes, ICC and density, APNG default image, stable warnings for damaged ancillary data).
+  transparency, palettes, ICC and density, APNG default image, stable warnings for damaged ancillary data), and a
+  JPEG decoder (baseline, extended sequential and progressive, Huffman-coded, 8-bit grey and three-component,
+  every whole-number sampling ratio, restart intervals, EXIF orientation and density, ICC profiles, JFIF and Adobe
+  colour rules) whose output equals libjpeg-turbo's sample for sample, with stable `jpeg.*` warnings for files
+  that are damaged but whole (a missing end marker, stray or trailing data, a progression that never completes).
 - Error codes `WNJ-E1008`, `E1009` and `E2001` to `E2012` (`docs/errors.md`).
 - Independent oracles and corpora: DEFLATE against Python's zlib on 1,200 streams and 8,192 damaged copies; PNG
   against ground truth no decoder produced (210 files) with Pillow, libpng (through OpenCV) and ImageMagick as
-  witnesses; 76 hostile files; damage fuzzing of every valid PNG.
-- `tools/oracles/mutate.py` and 63 planted faults in the PNG decoder, all caught by the tests (`docs/lab`).
+  witnesses; JPEG against ground truth from its own encoder and a model of libjpeg-turbo (442 files) with
+  Pillow, OpenCV and ImageMagick as witnesses; 208 hostile files; damage fuzzing of every valid PNG and of six
+  JPEG files.
+- `tools/oracles/mutate.py` and planted faults in the decoders (63 in PNG, 737 in JPEG), all caught by the
+  tests or proven unable to change behaviour (`docs/lab`).
 - ADR-012 (in-house safe decoders checked against reference decoders), proposed.
 
 ### Fixed

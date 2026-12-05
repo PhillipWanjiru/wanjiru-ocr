@@ -74,7 +74,7 @@ fn every_evil_file_gets_the_outcome_the_specification_demands() {
         wrong.len(),
         wrong.join("\n")
     );
-    assert!(count >= 60, "{count}");
+    assert!(count >= 200, "{count}");
 }
 
 #[test]

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Layer | L2 I/O and runtime (may depend on L0 to L1 and `-sys` crates; parsers and FFI wrappers, sandbox first) |
-| Status | Implemented in part (Phase 2, in progress): resource limits, format sniffing, DEFLATE and zlib, EXIF, PNG. JPEG, TIFF and WebP follow in this phase. |
+| Status | Implemented in part (Phase 2, in progress): resource limits, format sniffing, DEFLATE and zlib, EXIF, PNG, JPEG. TIFF and WebP follow in this phase. |
 | First working code | Phase 2 |
 | Unsafe zone | yes |
 
@@ -18,7 +18,8 @@ Turn untrusted bytes into pixel buffers with metadata: JPEG, PNG, TIFF, WebP and
 Described in the crate documentation; the list is the contract.
 
 - `decode(bytes, &Limits) -> Result<Decoded>` and `decode_frame(bytes, &Limits, frame)`; `probe(bytes, &Limits) -> Result<Info>` reads the header only.
-- `Decoded { pixels, format, orientation, icc, density, frame, frames, warnings }`, with `Pixels::{Grey, Rgb}` of 8-bit samples; `Info { format, width, height, frames }`; `Warning { code, message }` with stable codes such as `png.missing-iend` and `exif.unreadable`.
+- Formats decoded so far: PNG (all colour types and depths, Adam7, APNG default image) and JPEG (baseline, extended sequential and progressive, Huffman-coded, 8-bit, grey or three components, any whole-number sampling ratio, restart intervals). Arithmetic-coded, lossless, hierarchical, 12-bit and JPEG-LS files, JPEG with a height set by a DNL marker, and JPEG with two, four or five components (CMYK and YCCK arrive with the PDF reader, later in this phase) fail with `WNJ-E2003`; formats that are recognised and not decoded fail with `WNJ-E2002`.
+- `Decoded { pixels, format, orientation, icc, density, frame, frames, warnings }`, with `Pixels::{Grey, Rgb}` of 8-bit samples; `Info { format, width, height, frames }`; `Warning { code, message }` with stable codes such as `png.missing-iend`, `jpeg.missing-eoi` and `exif.unreadable`.
 - `Limits { max_pixels, max_memory, max_frames, max_ratio, ratio_free_bytes, max_structure, deadline }` with conservative defaults (`Limits::default()`: 67 megapixels, 1 GiB, 256 frames, ratio 65,536 above 32 MiB, 2^20 structures, no deadline) and `Limits::small()` for tests; `Budget`, the meter every decoder asks before it allocates.
 - `sniff(bytes) -> Format` (`Png`, `Jpeg`, `Tiff`, `WebP`, `Pdf`, `Gif`, `Bmp`, `Jpeg2000`, `Heif`, `Unknown`), never trusting file extensions.
 - `inflate::{zlib, deflate}`: DEFLATE and zlib decompression with a caller-chosen output bound and error code, shared with the TIFF decoder and the PDF reader.
@@ -30,7 +31,7 @@ Described in the crate documentation; the list is the contract.
 2. A decode either returns a complete image or an error with a stable `WNJ-E2xxx` code (`WNJ-E1008` for an image buffer that cannot be built); there are no partial results. Damage that leaves the pixels whole (a bad checksum in an ancillary chunk, unreadable EXIF or ICC data, a missing end marker) is a `Warning`, never silence.
 3. Decoders report the orientation the file states and never apply it. The pipeline applies it once (`Orientation::apply`) and records it in the transform chain.
 4. Output is a pure function of the input bytes and the limits (the deadline is the one input that depends on time, and it only ever turns a result into `WNJ-E2011`).
-5. Output is 8-bit grey or 8-bit RGB. Bilevel and 2 or 4-bit samples are scaled to the full range; 16-bit samples are rounded (`(v * 255 + 32767) / 65535`); transparency is composited over white (`(c * a + 255 * (255 - a) + 127) / 255`); palettes are expanded, and a palette whose colours are all grey gives grey. Colour profiles are recorded, not applied.
+5. Output is 8-bit grey or 8-bit RGB. Bilevel and 2 or 4-bit samples are scaled to the full range; 16-bit samples are rounded (`(v * 255 + 32767) / 65535`); transparency is composited over white (`(c * a + 255 * (255 - a) + 127) / 255`); palettes are expanded, and a palette whose colours are all grey gives grey. JPEG samples are the ones libjpeg-turbo prints: the accurate integer inverse DCT, triangle ("fancy") chroma up-sampling for 2:1 ratios (across, down or both; other ratios repeat samples), and the fixed-point YCbCr conversion, so every other decoder's output can be compared with ours byte for byte. Colour profiles are recorded, not applied.
 6. The DEFLATE decoder accepts exactly the streams zlib accepts and produces the same bytes (a stream that expands past the caller's bound fails with the code the caller named).
 7. No input makes a decoder panic or run past its deadline by more than one row or block.
 
@@ -40,10 +41,11 @@ What the crate is checked against, independently of its own tests:
 
 - DEFLATE and zlib against Python's zlib (the C library) on 1,200 real and structured-random streams and 8,192 damaged copies of them: `tests/corpora/deflate`, built by tools/oracles/make_deflate_corpus.py. Every verdict, every output hash and every byte count must agree.
 - PNG against ground truth that no decoder produced: tools/oracles/make_png_corpus.py builds 210 files from known samples with its own encoder (all colour types and depths, all five filters, Adam7, split IDAT, ancillary chunks) and computes the expected pixels with numpy; Pillow confirms the files decode to the same samples, ImageMagick's composited output is within one level, and libpng (through OpenCV) agrees on which pixels a colour key makes transparent (`tests/corpora/png`).
-- `tests/corpora/evil`: 76 hostile files with the outcome the format specification demands, written by tools/oracles/make_evil_corpus.py (decompression bombs, lying headers, truncation, bad checksums, impossible palettes, unknown critical chunks, structure floods); every one must fail with its code, inside its limits.
-- Damage fuzzing: every valid PNG is truncated at every byte and damaged thousands of ways with its checksums repaired; the decoder must answer with a picture or a code, within three seconds, never a panic.
-- Planted faults: tools/oracles/mutate.py with the lists in tools/oracles/faults; every behaviour-changing fault must be caught by the tests above.
-- Planned in this phase: pixel hashes against libjpeg and libtiff through Pillow and tifffile for JPEG and TIFF, cargo-fuzz targets per format.
+- JPEG against ground truth that no decoder produced: tools/oracles/make_jpeg_corpus.py builds 442 files with its own encoder (tools/oracles/jpegw.py: every sampling ratio, sequential and progressive scans with every kind of refinement, restart intervals, odd tables and markers, EXIF, ICC, JFIF and Adobe segments) and computes the samples with its own model of libjpeg-turbo from the coefficients it wrote; Pillow (libjpeg-turbo 3.1.4.1) and OpenCV decode them to the same samples (436 of 441 and 435 of 440 files; the five that differ in each are progressive files cut short, where libjpeg smooths the blocks that lack precision and this decoder keeps them as the scans left them), and ImageMagick with block smoothing switched off does so on all 437 files it opens. The same coefficients sent as one scan, as separate scans and as several progressive scripts must give one picture (`tests/corpora/jpeg`).
+- `tests/corpora/evil`: 208 hostile files with the outcome the format specification demands, written by tools/oracles/make_evil_corpus.py (decompression bombs, lying headers, truncation, bad checksums, impossible palettes and Huffman tables, unknown critical chunks, structure floods, scan and marker floods); every one must fail with its code, inside its limits.
+- Damage fuzzing: every valid PNG is truncated at every byte and damaged thousands of ways with its checksums repaired, and six JPEG files (sequential, progressive with refinement, restart intervals, long codes) are cut at every byte and have every byte flipped three ways; the decoder must answer with a picture or a code, within three to five seconds, never a panic.
+- Planted faults: tools/oracles/mutate.py with the lists in tools/oracles/faults (63 in the PNG decoder, 737 in the JPEG decoder); every behaviour-changing fault must be caught by the tests above.
+- Planned in this phase: pixel hashes against libtiff through Pillow and tifffile for TIFF, cargo-fuzz targets per format.
 
 ## Budget
 

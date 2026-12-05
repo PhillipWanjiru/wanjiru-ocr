@@ -1,0 +1,4441 @@
+[
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: code lengths stop at 15",
+  "old": "for length in 1..=16_u8 {",
+  "new": "for length in 1..16_u8 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a table whose count and symbols disagree is accepted",
+  "old": "if n != raw.len {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the code is not doubled between lengths",
+  "old": "            code <<= 1;\n            size += 1;",
+  "new": "            size += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the length grows by two",
+  "old": "            code <<= 1;\n            size += 1;",
+  "new": "            code <<= 1;\n            size += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the all-ones code may be assigned",
+  "old": "if code >= (1 << size) {",
+  "new": "if code > (1 << size) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: codes step by two",
+  "old": "                codes[p] = code;\n                code += 1;",
+  "new": "                codes[p] = code;\n                code += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: DC symbol limit 14",
+  "old": "any(|&s| s > 15)",
+  "new": "any(|&s| s >= 15)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: DC symbol limit 16",
+  "old": "any(|&s| s > 15)",
+  "new": "any(|&s| s > 16)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the DC limit binds AC tables",
+  "old": "if is_dc && raw.symbols",
+  "new": "if !is_dc && raw.symbols"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the DC limit is dropped",
+  "old": "if is_dc && raw.symbols",
+  "new": "if false && raw.symbols"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: codes of the look-ahead length are left to the long walk",
+  "old": "if length <= LOOKAHEAD {",
+  "new": "if length < LOOKAHEAD {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up entries start one slot late",
+  "old": "let low = (codes[p] << (LOOKAHEAD - length)) as usize;",
+  "new": "let low = ((codes[p] << (LOOKAHEAD - length)) + 1) as usize;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up entries end one slot early",
+  "old": "let high = ((codes[p] + 1) << (LOOKAHEAD - length)) as usize;",
+  "new": "let high = (((codes[p] + 1) << (LOOKAHEAD - length)) - 1) as usize;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up entry length is shifted by 7",
+  "old": "((length as u16) << 8)",
+  "new": "((length as u16) << 7)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up entry holds the code, not the symbol",
+  "old": "| u16::from(raw.symbols[p]);",
+  "new": "| (codes[p] as u16 & 0xFF);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the value offset adds the first code",
+  "old": "offset[length] = first as i32 - codes[first] as i32;",
+  "new": "offset[length] = first as i32 + codes[first] as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the first symbol of a length does not advance by the count",
+  "old": "first += count;",
+  "new": "first += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the largest code is one too high",
+  "old": "max_code[length] = codes[first - 1] as i32;",
+  "new": "max_code[length] = codes[first - 1] as i32 + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the largest code is one too low",
+  "old": "max_code[length] = codes[first - 1] as i32;",
+  "new": "max_code[length] = codes[first - 1] as i32 - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the largest code is the first",
+  "old": "max_code[length] = codes[first - 1] as i32;",
+  "new": "max_code[length] = codes[first - count] as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up index takes one bit too many",
+  "old": "self.lookup[(peek >> (16 - LOOKAHEAD)) as usize]",
+  "new": "self.lookup[(peek >> (15 - LOOKAHEAD)) as usize]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up consumes the symbol as the length",
+  "old": "reader.consume(u32::from(entry >> 8))?;",
+  "new": "reader.consume(u32::from(entry & 0xFF))?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up consumes a bit too many",
+  "old": "reader.consume(u32::from(entry >> 8))?;",
+  "new": "reader.consume(u32::from(entry >> 8) + 1)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: look-up returns the length",
+  "old": "return Ok(entry as u8);",
+  "new": "return Ok((entry >> 8) as u8);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: long codes stop at 15 bits",
+  "old": "for length in (LOOKAHEAD + 1)..=16 {",
+  "new": "for length in (LOOKAHEAD + 1)..16 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: long codes start at the look-ahead length",
+  "old": "for length in (LOOKAHEAD + 1)..=16 {",
+  "new": "for length in LOOKAHEAD..=16 {",
+  "equivalent": "a code of at most LOOKAHEAD bits that is not in the look-up is no code, and canonical codes make `code <= max_code` false for it"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the last long code of a length is refused",
+  "old": "if code <= self.max_code[length as usize] {",
+  "new": "if code < self.max_code[length as usize] {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a long code past the largest of its length is accepted",
+  "old": "if code <= self.max_code[length as usize] {",
+  "new": "if code <= self.max_code[length as usize] + 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: long code index subtracts the offset",
+  "old": "let index = code + self.offset[length as usize];",
+  "new": "let index = code - self.offset[length as usize];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: long code consumes a bit too few",
+  "old": "reader.consume(length)?;",
+  "new": "reader.consume(length - 1)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: long code consumes a bit too many",
+  "old": "reader.consume(length)?;",
+  "new": "reader.consume(length + 1)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding is a bad code and a bad code is a truncation",
+  "old": "Err(if reader.only_padding_left() {",
+  "new": "Err(if !reader.only_padding_left() {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a bad code is a truncation",
+  "old": "corrupt(\"a bit pattern that is not a Huffman code\")",
+  "new": "truncated(\"a bit pattern that is not a Huffman code\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding is corrupt",
+  "old": "truncated(\"the scan needs more data than the file holds\")\n        } else {",
+  "new": "corrupt(\"the scan needs more data than the file holds\")\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: extend: threshold",
+  "old": "if v < (1 << (size - 1)) {",
+  "new": "if v <= (1 << (size - 1)) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: extend: offset",
+  "old": "v - (1 << size) + 1",
+  "new": "v - (1 << size)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: extend: sign",
+  "old": "v - (1 << size) + 1",
+  "new": "(1 << size) - v - 1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: ensure: only below 16 bits",
+  "old": "if self.count < 32 {",
+  "new": "if self.count < 16 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: ensure: only below 24 bits",
+  "old": "if self.count < 32 {",
+  "new": "if self.count < 24 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: fill stops at 24 bits",
+  "old": "while self.count <= 56 {",
+  "new": "while self.count < 24 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: fill stops at 48 bits",
+  "old": "while self.count <= 56 {",
+  "new": "while self.count <= 48 {",
+  "equivalent": "any count from 32 up serves: a symbol and its extra bits take at most 31"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: made-up bits are not counted as made up",
+  "old": "                self.fake += 8;\n                self.count += 8;",
+  "new": "                self.count += 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: made-up bits are not bits",
+  "old": "                self.fake += 8;\n                self.count += 8;",
+  "new": "                self.fake += 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a byte is placed one bit late",
+  "old": "self.acc |= u64::from(byte) << (56 - self.count);",
+  "new": "self.acc |= u64::from(byte) << (55 - self.count);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a byte is skipped after each byte",
+  "old": "                    self.count += 8;\n                    self.pos += 1;",
+  "new": "                    self.count += 8;\n                    self.pos += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a byte is read twice",
+  "old": "                    self.count += 8;\n                    self.pos += 1;",
+  "new": "                    self.count += 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a stuffed FF is 7F",
+  "old": "self.acc |= 0xFF_u64 << (56 - self.count);",
+  "new": "self.acc |= 0x7F_u64 << (56 - self.count);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a stuffed FF is dropped",
+  "old": "self.acc |= 0xFF_u64 << (56 - self.count);\n                        self.count += 8;",
+  "new": "self.count += 0;\n                        self.count += 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: the stuffed zero is read as data",
+  "old": "self.pos = next + 1;",
+  "new": "self.pos = next;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: fill bytes before a stuffed zero are not accepted",
+  "old": "                    while self.data.get(next) == Some(&0xFF) {\n                        next += 1;\n                    }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: a stuffed zero is not recognised",
+  "old": "if self.data.get(next) == Some(&0) {",
+  "new": "if self.data.get(next) == Some(&1) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: peek takes the wrong bits",
+  "old": "(self.acc >> 48) as u32",
+  "new": "(self.acc >> 49) as u32"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: peek takes the wrong bits (low)",
+  "old": "(self.acc >> 48) as u32",
+  "new": "(self.acc >> 47) as u32"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: using made-up bits is allowed",
+  "old": "if self.count < self.fake {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: using the last real bit is an error",
+  "old": "if self.count < self.fake {",
+  "new": "if self.count <= self.fake {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: take reads the wrong bits",
+  "old": "let value = (self.acc >> (64 - n)) as u32;",
+  "new": "let value = (self.acc >> (63 - n)) as u32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: take of nothing is not nothing",
+  "old": "        if n == 0 {\n            return Ok(0);\n        }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: bits does not make sure of the bits",
+  "old": "        self.ensure();\n        self.take(n)",
+  "new": "        self.take(n)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: finish counts every four bits",
+  "old": "u64::from(real / 8)",
+  "new": "u64::from(real / 4)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: finish counts made-up bits as left over",
+  "old": "let real = self.count.saturating_sub(self.fake);\n        self.acc = 0;",
+  "new": "let real = self.count;\n        self.acc = 0;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: finish keeps the bits read ahead",
+  "old": "        self.acc = 0;\n        self.count = 0;\n        self.fake = 0;\n        u64::from(real / 8)",
+  "new": "        u64::from(real / 8)",
+  "equivalent": "restart_at and the end of the scan start from scratch: nothing reads the old bits"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding is recognised without the end of the data",
+  "old": "self.ended && real < 8",
+  "new": "real < 8",
+  "equivalent": "`real < 8` holds only when the data has ended: ensure() reads ahead to 57 bits or the end"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding may be 16 bits",
+  "old": "self.ended && real < 8",
+  "new": "self.ended && real < 16"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding may be 7 bits at most",
+  "old": "self.ended && real < 8",
+  "new": "self.ended && real < 7"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding is zeros",
+  "old": "== (1_u64 << real) - 1)",
+  "new": "== (1_u64 << real))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: padding is judged on the wrong bits",
+  "old": "(self.acc >> (64 - real))",
+  "new": "(self.acc >> (63 - real))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: no real bits is not padding",
+  "old": "(real == 0 || ",
+  "new": "(real == 1 || "
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: restart keeps the ended flag",
+  "old": "        self.fake = 0;\n        self.ended = false;\n    }\n}\n\n#[cfg(test)]",
+  "new": "        self.fake = 0;\n    }\n}\n\n#[cfg(test)]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: restart does not move the position",
+  "old": "        self.pos = pos;\n        self.acc = 0;",
+  "new": "        self.acc = 0;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/huffman.rs",
+  "name": "H: restart does not clear what was read ahead",
+  "old": "        self.pos = pos;\n        self.acc = 0;\n        self.count = 0;\n        self.fake = 0;\n        self.ended = false;",
+  "new": "        self.pos = pos;\n        self.ended = false;",
+  "equivalent": "finish() has cleared the bits before the restart marker is crossed"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the leftover bytes are not counted",
+  "old": "        self.extraneous += self.br.finish();\n        match find_marker",
+  "new": "        let _ = self.br.finish();\n        match find_marker"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: no marker is corrupt",
+  "old": "None => Err(truncated(\n                \"the data ends where a restart marker was expected\",",
+  "new": "None => Err(corrupt(\n                \"the data ends where a restart marker was expected\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: every component uses the first quantisation table",
+  "old": "idct(\n                &block,\n                &quant[sc.comp],\n                &mut planes[sc.comp][offset..],\n                stride,\n            );",
+  "new": "idct(\n                &block,\n                &quant[0],\n                &mut planes[sc.comp][offset..],\n                stride,\n            );"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: every component draws on the first plane",
+  "old": "idct(\n                &block,\n                &quant[sc.comp],\n                &mut planes[sc.comp][offset..],\n                stride,\n            );",
+  "new": "idct(\n                &block,\n                &quant[sc.comp],\n                &mut planes[0][offset..],\n                stride,\n            );"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: the block is transposed",
+  "old": "idct(\n                &block,\n                &quant[sc.comp],\n                &mut planes[sc.comp][offset..],\n                stride,\n            );",
+  "new": "let mut t = [0_i16; 64];\n            for i in 0..64 {\n                t[(i % 8) * 8 + i / 8] = block[i];\n            }\n            idct(\n                &t,\n                &quant[sc.comp],\n                &mut planes[sc.comp][offset..],\n                stride,\n            );"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: a run to the end of the band is refused",
+  "old": "if k > se {\n                return Err(corrupt(\n                    \"a run of zeros that goes beyond the end of the band\",",
+  "new": "if k >= se {\n                return Err(corrupt(\n                    \"a run of zeros that goes beyond the end of the band\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: a run past the end of the band is accepted",
+  "old": "if k > se {\n                return Err(corrupt(\n                    \"a run of zeros that goes beyond the end of the band\",",
+  "new": "if k > se + 1 {\n                return Err(corrupt(\n                    \"a run of zeros that goes beyond the end of the band\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a symbol that is not a single bit is accepted",
+  "old": "                if size != 1 {\n                    return Err(corrupt(\n                        \"a refinement symbol that does not code a single bit\",\n                    ));\n                }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: any restart marker is accepted",
+  "old": "Some((at, marker)) if marker == 0xD0 + self.next_restart => {",
+  "new": "Some((at, marker)) if (0xD0..=0xD7).contains(&marker) => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: only RST0 is accepted",
+  "old": "marker == 0xD0 + self.next_restart",
+  "new": "marker == 0xD0"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the numbering does not advance",
+  "old": "self.next_restart = (self.next_restart + 1) & 7;",
+  "new": "self.next_restart = self.next_restart & 7;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the numbering wraps at 4",
+  "old": "(self.next_restart + 1) & 7",
+  "new": "(self.next_restart + 1) & 3"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the numbering wraps at 16",
+  "old": "(self.next_restart + 1) & 7",
+  "new": "(self.next_restart + 1) & 15"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the DC predictors are kept",
+  "old": "                self.last_dc = [0; 4];\n                self.eobrun = 0;",
+  "new": "                self.eobrun = 0;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the EOB run is kept",
+  "old": "                self.last_dc = [0; 4];\n                self.eobrun = 0;",
+  "new": "                self.last_dc = [0; 4];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the data resumes at the marker code",
+  "old": "self.br.restart_at(at + 1);",
+  "new": "self.br.restart_at(at);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: RST7 is not a restart marker",
+  "old": "(0xD0..=0xD7).contains(&marker)",
+  "new": "(0xD0..0xD7).contains(&marker)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the byte before RST0 is a restart marker",
+  "old": "(0xD0..=0xD7).contains(&marker)",
+  "new": "(0xCF..=0xD7).contains(&marker)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: the byte after RST7 is a restart marker",
+  "old": "(0xD0..=0xD7).contains(&marker)",
+  "new": "(0xD0..=0xD8).contains(&marker)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: a wrong restart marker is a truncation",
+  "old": "Some((_, marker)) if (0xD0..=0xD7).contains(&marker) => Err(corrupt(format!(",
+  "new": "Some((_, marker)) if (0xD0..=0xD7).contains(&marker) => Err(truncated(format!("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: restart: another marker is corrupt",
+  "old": "Some((_, marker)) => Err(truncated(format!(\n                \"the scan ends at marker",
+  "new": "Some((_, marker)) => Err(corrupt(format!(\n                \"the scan ends at marker"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: end: the leftover bytes are not counted",
+  "old": "    pub(super) fn end(&mut self) -> usize {\n        self.extraneous += self.br.finish();",
+  "new": "    pub(super) fn end(&mut self) -> usize {\n        let _ = self.br.finish();"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: end: the position is not the reader's",
+  "old": "        self.br.position()\n    }",
+  "new": "        self.br.position() + 1\n    }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: restart intervals are ignored",
+  "old": "if scan.restart_interval != 0 {",
+  "new": "if scan.restart_interval == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the counter is not reloaded",
+  "old": "                    ent.restart()?;\n                    ent.to_go = scan.restart_interval;",
+  "new": "                    ent.restart()?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the counter runs twice as fast",
+  "old": "ent.to_go -= 1;",
+  "new": "ent.to_go = ent.to_go.saturating_sub(2);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the counter does not run",
+  "old": "                ent.to_go -= 1;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: a restart is expected before the first MCU too",
+  "old": "                if ent.to_go == 0 {",
+  "new": "                if ent.to_go == 0 || (mcu_x == 0 && mcu_y == 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the last row of MCUs is skipped",
+  "old": "for mcu_y in 0..scan.mcus_y {",
+  "new": "for mcu_y in 0..scan.mcus_y.saturating_sub(1) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the last column of MCUs is skipped",
+  "old": "for mcu_x in 0..scan.mcus_x {",
+  "new": "for mcu_x in 0..scan.mcus_x.saturating_sub(1) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the block column ignores the MCU width",
+  "old": "let bx = mcu_x * sc.h + dx;",
+  "new": "let bx = mcu_x + dx;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the block row ignores the MCU height",
+  "old": "let by = mcu_y * sc.v + dy;",
+  "new": "let by = mcu_y + dy;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the blocks of an MCU go down before across",
+  "old": "                for dy in 0..sc.v {\n                    for dx in 0..sc.h {",
+  "new": "                for dx in 0..sc.h {\n                    for dy in 0..sc.v {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the block just past the edge is real",
+  "old": "let real = bx < sc.blocks_w && by < sc.blocks_h;",
+  "new": "let real = bx <= sc.blocks_w && by < sc.blocks_h;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the row just past the edge is real",
+  "old": "let real = bx < sc.blocks_w && by < sc.blocks_h;",
+  "new": "let real = bx < sc.blocks_w && by <= sc.blocks_h;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: blocks past the width are real",
+  "old": "let real = bx < sc.blocks_w && by < sc.blocks_h;",
+  "new": "let real = by < sc.blocks_h;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: blocks past the height are real",
+  "old": "let real = bx < sc.blocks_w && by < sc.blocks_h;",
+  "new": "let real = bx < sc.blocks_w;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the components of an MCU are visited in reverse",
+  "old": "for (si, sc) in scan.comps.iter().enumerate() {",
+  "new": "for (si, sc) in scan.comps.iter().enumerate().rev() {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: walk: the deadline is not checked",
+  "old": "        budget.tick()?;\n        for mcu_x",
+  "new": "        for mcu_x",
+  "equivalent": "the deadline is only observable with a clock; every other test runs without one (see limits.rs)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: index: rows and columns swapped",
+  "old": "by as usize * self.blocks_w as usize + bx as usize",
+  "new": "bx as usize * self.blocks_h as usize + by as usize"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: index: the row is not scaled",
+  "old": "by as usize * self.blocks_w as usize + bx as usize",
+  "new": "by as usize + bx as usize"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the DC difference is subtracted",
+  "old": "    let last = ent.last_dc[si].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;",
+  "new": "    let last = ent.last_dc[si].wrapping_sub(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the DC predictor is not kept",
+  "old": "    let last = ent.last_dc[si].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;",
+  "new": "    let last = ent.last_dc[si].wrapping_add(diff);\n    block[0] = last as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the DC is the difference",
+  "old": "    let last = ent.last_dc[si].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;",
+  "new": "    let last = ent.last_dc[si].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = diff as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the predictor is the wrong component's",
+  "old": "    let last = ent.last_dc[si].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;",
+  "new": "    let last = ent.last_dc[0].wrapping_add(diff);\n    ent.last_dc[si] = last;\n    block[0] = last as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a zero size still reads a bit",
+  "old": "    let diff = if size == 0 {\n        0\n    } else {\n        extend(ent.br.take(size)?, size)\n    };\n    let last = ent.last_dc[si]",
+  "new": "    let diff = if size == 0 {\n        extend(ent.br.take(1)?, 1)\n    } else {\n        extend(ent.br.take(size)?, size)\n    };\n    let last = ent.last_dc[si]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the last coefficient is not read",
+  "old": "    while k < 64 {",
+  "new": "    while k < 63 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a coefficient past the last is read",
+  "old": "    while k < 64 {",
+  "new": "    while k <= 64 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a run to the last coefficient is refused",
+  "old": "            if k > 63 {",
+  "new": "            if k >= 63 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the coefficient is stored one place on",
+  "old": "block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;",
+  "new": "block[NATURAL[k + 1]] = extend(ent.br.take(size)?, size) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the coefficient is stored in zigzag order",
+  "old": "block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;",
+  "new": "block[k] = extend(ent.br.take(size)?, size) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: the coefficient is stored one place early",
+  "old": "block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;",
+  "new": "block[NATURAL[k - 1]] = extend(ent.br.take(size)?, size) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a coefficient takes two places",
+  "old": "            block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;\n            k += 1;",
+  "new": "            block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;\n            k += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a coefficient does not advance",
+  "old": "            block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;\n            k += 1;",
+  "new": "            block[NATURAL[k]] = extend(ent.br.take(size)?, size) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a run does not count",
+  "old": "            k += run;\n            if k > 63 {",
+  "new": "            if k > 63 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: ZRL skips fifteen",
+  "old": "k += 16; // ZRL: sixteen zeros",
+  "new": "k += 15; // ZRL: sixteen zeros"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: ZRL skips seventeen",
+  "old": "k += 16; // ZRL: sixteen zeros",
+  "new": "k += 17; // ZRL: sixteen zeros"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: ZRL is not special",
+  "old": "        } else if run == 15 {\n            k += 16; // ZRL: sixteen zeros\n        } else {",
+  "new": "        } else if false {\n            k += 16; // ZRL: sixteen zeros\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: sequential: a nonzero run with no size ends the block",
+  "old": "        } else if run == 15 {\n            k += 16; // ZRL: sixteen zeros",
+  "new": "        } else if run == 14 {\n            k += 16; // ZRL: sixteen zeros"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: the blocks past the edge are drawn",
+  "old": "        if real {\n            let stride = sc.blocks_w as usize * 8;",
+  "new": "        if !real {\n            let stride = sc.blocks_w as usize * 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: the stride is wrong",
+  "old": "let stride = sc.blocks_w as usize * 8;",
+  "new": "let stride = sc.blocks_w as usize * 8 + 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: the block goes to the wrong column",
+  "old": "let offset = by as usize * 8 * stride + bx as usize * 8;",
+  "new": "let offset = by as usize * 8 * stride + bx as usize * 4;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: planes: the block goes to the wrong row",
+  "old": "let offset = by as usize * 8 * stride + bx as usize * 8;",
+  "new": "let offset = by as usize * 4 * stride + bx as usize * 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: coefficients: the blocks past the edge are kept",
+  "old": "        if real {\n            sequential_block(ent, si, dc, ac, &mut store[sc.comp][sc.index(bx, by)])",
+  "new": "        if !real {\n            sequential_block(ent, si, dc, ac, &mut store[sc.comp][sc.index(bx, by)])"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: coefficients: the blocks of every component go to the first",
+  "old": "sequential_block(ent, si, dc, ac, &mut store[sc.comp][sc.index(bx, by)])",
+  "new": "sequential_block(ent, si, dc, ac, &mut store[0][sc.index(bx, by)])"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: the shift goes the wrong way",
+  "old": "store[sc.comp][sc.index(bx, by)][0] = ((last as u32) << al) as i16;",
+  "new": "store[sc.comp][sc.index(bx, by)][0] = ((last as u32) >> al) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: the shift is missing",
+  "old": "store[sc.comp][sc.index(bx, by)][0] = ((last as u32) << al) as i16;",
+  "new": "store[sc.comp][sc.index(bx, by)][0] = last as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: the blocks past the edge are stored",
+  "old": "                if real {\n                    store[sc.comp][sc.index(bx, by)][0] = ((last as u32) << al) as i16;",
+  "new": "                if !real {\n                    store[sc.comp][sc.index(bx, by)][0] = ((last as u32) << al) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: the predictor is not kept",
+  "old": "                ent.last_dc[si] = last;\n                if real {",
+  "new": "                if real {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: the difference is subtracted",
+  "old": "                let last = ent.last_dc[si].wrapping_add(diff);\n                ent.last_dc[si] = last;",
+  "new": "                let last = ent.last_dc[si].wrapping_sub(diff);\n                ent.last_dc[si] = last;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC: a zero size still reads a bit",
+  "old": "                let diff = if size == 0 {\n                    0\n                } else {",
+  "new": "                let diff = if size == 0 {\n                    extend(ent.br.take(1)?, 1)\n                } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: the bit is one place too high",
+  "old": "let bit = 1_i16 << al;",
+  "new": "let bit = 1_i16 << (al + 1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: the bit is one place too low",
+  "old": "let bit = 1_i16 << al;",
+  "new": "let bit = 1_i16 << (al - 1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: a zero bit is set",
+  "old": "if real && one != 0 {",
+  "new": "if real && one == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: blocks past the edge are refined",
+  "old": "if real && one != 0 {",
+  "new": "if !real && one != 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: the bit is not read for blocks past the edge",
+  "old": "let one = ent.br.bits(1)?;",
+  "new": "let one = if real { ent.br.bits(1)? } else { 0 };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: the bit is toggled",
+  "old": "store[sc.comp][sc.index(bx, by)][0] |= bit;",
+  "new": "store[sc.comp][sc.index(bx, by)][0] ^= bit;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive DC refinement: the bit is added",
+  "old": "store[sc.comp][sc.index(bx, by)][0] |= bit;",
+  "new": "store[sc.comp][sc.index(bx, by)][0] += bit;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive: first and refinement scans are swapped",
+  "old": "        if scan.ah == 0 {\n            walk(scan, ent, budget, |ent, _, bx, by, _| {\n                ac_first",
+  "new": "        if scan.ah != 0 {\n            walk(scan, ent, budget, |ent, _, bx, by, _| {\n                ac_first"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive: DC and AC scans are swapped",
+  "old": "    if scan.ss == 0 {\n        if scan.ah == 0 {",
+  "new": "    if scan.ss != 0 {\n        if scan.ah == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: progressive: DC first and refinement scans are swapped",
+  "old": "    if scan.ss == 0 {\n        if scan.ah == 0 {",
+  "new": "    if scan.ss == 0 {\n        if scan.ah != 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the end-of-band run does not count down",
+  "old": "        ent.eobrun -= 1;\n        return Ok(());",
+  "new": "        return Ok(());"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the end-of-band run ends at once",
+  "old": "        ent.eobrun -= 1;\n        return Ok(());",
+  "new": "        ent.eobrun = 0;\n        return Ok(());"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the band starts one late",
+  "old": "    let mut k = ss;\n    while k <= se {\n        ent.br.ensure();\n        let symbol = ac.decode(&mut ent.br)?;\n        let run = u32::from(symbol >> 4);\n        let size = u32::from(symbol & 15);\n        if size != 0 {\n            k += run as usize;",
+  "new": "    let mut k = ss + 1;\n    while k <= se {\n        ent.br.ensure();\n        let symbol = ac.decode(&mut ent.br)?;\n        let run = u32::from(symbol >> 4);\n        let size = u32::from(symbol & 15);\n        if size != 0 {\n            k += run as usize;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the band ends one early",
+  "old": "    let mut k = ss;\n    while k <= se {\n        ent.br.ensure();\n        let symbol = ac.decode(&mut ent.br)?;\n        let run = u32::from(symbol >> 4);\n        let size = u32::from(symbol & 15);\n        if size != 0 {\n            k += run as usize;",
+  "new": "    let mut k = ss;\n    while k < se {\n        ent.br.ensure();\n        let symbol = ac.decode(&mut ent.br)?;\n        let run = u32::from(symbol >> 4);\n        let size = u32::from(symbol & 15);\n        if size != 0 {\n            k += run as usize;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the shift goes the wrong way",
+  "old": "block[NATURAL[k]] = ((value as u32) << al) as i16;",
+  "new": "block[NATURAL[k]] = ((value as u32) >> al) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the shift is missing",
+  "old": "block[NATURAL[k]] = ((value as u32) << al) as i16;",
+  "new": "block[NATURAL[k]] = value as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: a coefficient does not advance",
+  "old": "            block[NATURAL[k]] = ((value as u32) << al) as i16;\n            k += 1;",
+  "new": "            block[NATURAL[k]] = ((value as u32) << al) as i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: a coefficient takes two places",
+  "old": "            block[NATURAL[k]] = ((value as u32) << al) as i16;\n            k += 1;",
+  "new": "            block[NATURAL[k]] = ((value as u32) << al) as i16;\n            k += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: ZRL skips fifteen",
+  "old": "        } else if run == 15 {\n            k += 16;\n        } else {\n            // EOBn",
+  "new": "        } else if run == 15 {\n            k += 15;\n        } else {\n            // EOBn"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: ZRL skips seventeen",
+  "old": "        } else if run == 15 {\n            k += 16;\n        } else {\n            // EOBn",
+  "new": "        } else if run == 15 {\n            k += 17;\n        } else {\n            // EOBn"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the run length is not a power of two",
+  "old": "let mut count = 1_u32 << run;\n            if run != 0 {\n                count += ent.br.take(run)?;\n            }\n            ent.eobrun = count - 1;",
+  "new": "let mut count = 1_u32 + run;\n            if run != 0 {\n                count += ent.br.take(run)?;\n            }\n            ent.eobrun = count - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the extra bits of the run are not read",
+  "old": "            if run != 0 {\n                count += ent.br.take(run)?;\n            }\n            ent.eobrun = count - 1;",
+  "new": "            ent.eobrun = count - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the extra bits are subtracted",
+  "old": "            if run != 0 {\n                count += ent.br.take(run)?;\n            }\n            ent.eobrun = count - 1;",
+  "new": "            if run != 0 {\n                count -= ent.br.take(run)?;\n            }\n            ent.eobrun = count - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the run includes the block that ends it",
+  "old": "            ent.eobrun = count - 1;\n            break;",
+  "new": "            ent.eobrun = count;\n            break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the run leaves out the block that ends it",
+  "old": "            ent.eobrun = count - 1;\n            break;",
+  "new": "            ent.eobrun = count - 2;\n            break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_first: the end of a run does not end the block",
+  "old": "            ent.eobrun = count - 1;\n            break;",
+  "new": "            ent.eobrun = count - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: a zero bit adds",
+  "old": "if ent.br.bits(1)? != 0 && (*coefficient & p1) == 0 {",
+  "new": "if ent.br.bits(1)? == 0 && (*coefficient & p1) == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: the bit is not read",
+  "old": "if ent.br.bits(1)? != 0 && (*coefficient & p1) == 0 {",
+  "new": "if (*coefficient & p1) == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: the bit is added whether or not it is set already",
+  "old": "if ent.br.bits(1)? != 0 && (*coefficient & p1) == 0 {",
+  "new": "if ent.br.bits(1)? != 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: the bit is added only if it is set already",
+  "old": "if ent.br.bits(1)? != 0 && (*coefficient & p1) == 0 {",
+  "new": "if ent.br.bits(1)? != 0 && (*coefficient & p1) != 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: positive values lose",
+  "old": "if *coefficient >= 0 {\n            coefficient.wrapping_add(p1)\n        } else {\n            coefficient.wrapping_add(m1)",
+  "new": "if *coefficient >= 0 {\n            coefficient.wrapping_add(m1)\n        } else {\n            coefficient.wrapping_add(p1)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: correct: zero counts as negative",
+  "old": "if *coefficient >= 0 {\n            coefficient.wrapping_add(p1)",
+  "new": "if *coefficient > 0 {\n            coefficient.wrapping_add(p1)",
+  "equivalent": "the coefficient is never zero here: both callers test `!= 0`"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the new bit is one place too high",
+  "old": "    let p1 = 1_i16 << al;\n    let m1 = (-1_i16) << al;",
+  "new": "    let p1 = 1_i16 << (al + 1);\n    let m1 = (-1_i16) << al;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the negative bit is one place too high",
+  "old": "    let p1 = 1_i16 << al;\n    let m1 = (-1_i16) << al;",
+  "new": "    let p1 = 1_i16 << al;\n    let m1 = (-1_i16) << (al + 1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the negative bit is not shifted",
+  "old": "    let p1 = 1_i16 << al;\n    let m1 = (-1_i16) << al;",
+  "new": "    let p1 = 1_i16 << al;\n    let m1 = -1_i16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a run is expected where there is none",
+  "old": "    let mut k = ss;\n    if ent.eobrun == 0 {",
+  "new": "    let mut k = ss;\n    if ent.eobrun != 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a symbol of size 3 is accepted",
+  "old": "                if size != 1 {",
+  "new": "                if size > 2 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the sign is inverted",
+  "old": "new_value = if ent.br.take(1)? != 0 { p1 } else { m1 };",
+  "new": "new_value = if ent.br.take(1)? != 0 { m1 } else { p1 };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the sign bit is not read",
+  "old": "new_value = if ent.br.take(1)? != 0 { p1 } else { m1 };",
+  "new": "new_value = p1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: ZRL is not special",
+  "old": "            } else if run != 15 {\n                // EOBn",
+  "new": "            } else if run != 14 {\n                // EOBn"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the run is not a power of two",
+  "old": "                let mut count = 1_u32 << run;\n                if run != 0 {\n                    count += ent.br.take(run)?;\n                }\n                ent.eobrun = count;",
+  "new": "                let mut count = 1_u32 + run;\n                if run != 0 {\n                    count += ent.br.take(run)?;\n                }\n                ent.eobrun = count;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the extra bits of the run are not read",
+  "old": "                if run != 0 {\n                    count += ent.br.take(run)?;\n                }\n                ent.eobrun = count;",
+  "new": "                ent.eobrun = count;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the run leaves out the block that ends it",
+  "old": "                ent.eobrun = count;\n                break;",
+  "new": "                ent.eobrun = count - 1;\n                break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the run includes one block too many",
+  "old": "                ent.eobrun = count;\n                break;",
+  "new": "                ent.eobrun = count + 1;\n                break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the end of a run does not end the loop",
+  "old": "                ent.eobrun = count;\n                break;",
+  "new": "                ent.eobrun = count;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a zero coefficient ends the run of zeros one late",
+  "old": "                } else if zeros_left == 0 {\n                    break;",
+  "new": "                } else if zeros_left == 1 {\n                    break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a zero coefficient ends the run of zeros at once",
+  "old": "                } else if zeros_left == 0 {\n                    break;",
+  "new": "                } else if true {\n                    break;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: zeros are not counted",
+  "old": "                    zeros_left -= 1;\n                }\n                k += 1;",
+  "new": "                    zeros_left -= 0;\n                }\n                k += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: non-zero coefficients are not corrected",
+  "old": "                if *coefficient != 0 {\n                    correct(ent, coefficient, p1, m1)?;\n                } else if zeros_left == 0 {",
+  "new": "                if false {\n                    correct(ent, coefficient, p1, m1)?;\n                } else if zeros_left == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: zero coefficients are corrected",
+  "old": "                if *coefficient != 0 {\n                    correct(ent, coefficient, p1, m1)?;\n                } else if zeros_left == 0 {",
+  "new": "                if *coefficient == 0 {\n                    correct(ent, coefficient, p1, m1)?;\n                } else if zeros_left == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a new coefficient at the end of the band is refused",
+  "old": "                if k > se {\n                    return Err(corrupt(\"a new coefficient beyond the end of the band\"));",
+  "new": "                if k >= se {\n                    return Err(corrupt(\"a new coefficient beyond the end of the band\"));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a new coefficient past the end of the band is stored",
+  "old": "                if k > se {\n                    return Err(corrupt(\"a new coefficient beyond the end of the band\"));\n                }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the new coefficient is stored one place on",
+  "old": "                block[NATURAL[k]] = new_value;",
+  "new": "                block[NATURAL[k + 1]] = new_value;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the symbol takes two places",
+  "old": "                block[NATURAL[k]] = new_value;\n            }\n            k += 1;",
+  "new": "                block[NATURAL[k]] = new_value;\n            }\n            k += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the symbol does not advance",
+  "old": "                block[NATURAL[k]] = new_value;\n            }\n            k += 1;",
+  "new": "                block[NATURAL[k]] = new_value;\n            }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a pending run is not drawn down",
+  "old": "        ent.eobrun -= 1;\n    }\n    Ok(())\n}",
+  "new": "    }\n    Ok(())\n}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: a pending run ends at once",
+  "old": "        ent.eobrun -= 1;\n    }\n    Ok(())\n}",
+  "new": "        ent.eobrun = 0;\n    }\n    Ok(())\n}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the rest of the band is not corrected",
+  "old": "        while k <= se {\n            let coefficient = &mut block[NATURAL[k]];\n            if *coefficient != 0 {\n                correct(ent, coefficient, p1, m1)?;\n            }\n            k += 1;\n        }\n        ent.eobrun -= 1;",
+  "new": "        ent.eobrun -= 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the rest of the band stops one early",
+  "old": "        while k <= se {\n            let coefficient = &mut block[NATURAL[k]];\n            if *coefficient != 0 {\n                correct(ent, coefficient, p1, m1)?;\n            }\n            k += 1;\n        }\n        ent.eobrun -= 1;",
+  "new": "        while k < se {\n            let coefficient = &mut block[NATURAL[k]];\n            if *coefficient != 0 {\n                correct(ent, coefficient, p1, m1)?;\n            }\n            k += 1;\n        }\n        ent.eobrun -= 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the rest of the band corrects zeros",
+  "old": "            let coefficient = &mut block[NATURAL[k]];\n            if *coefficient != 0 {\n                correct(ent, coefficient, p1, m1)?;\n            }\n            k += 1;\n        }\n        ent.eobrun -= 1;",
+  "new": "            let coefficient = &mut block[NATURAL[k]];\n            if *coefficient == 0 {\n                correct(ent, coefficient, p1, m1)?;\n            }\n            k += 1;\n        }\n        ent.eobrun -= 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/scan.rs",
+  "name": "S: ac_refine: the band ends one early",
+  "old": "        while k <= se {\n            ent.br.ensure();\n            let symbol = ac.decode(&mut ent.br)?;\n            let run = u32::from(symbol >> 4);\n            let size = u32::from(symbol & 15);\n            let mut new_value",
+  "new": "        while k < se {\n            ent.br.ensure();\n            let symbol = ac.decode(&mut ent.br)?;\n            let run = u32::from(symbol >> 4);\n            let size = u32::from(symbol & 15);\n            let mut new_value"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_298631336 is one too high",
+  "old": "const FIX_0_298631336: i64 = 2446;",
+  "new": "const FIX_0_298631336: i64 = 2447;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_298631336 is one too low",
+  "old": "const FIX_0_298631336: i64 = 2446;",
+  "new": "const FIX_0_298631336: i64 = 2445;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_390180644 is one too high",
+  "old": "const FIX_0_390180644: i64 = 3196;",
+  "new": "const FIX_0_390180644: i64 = 3197;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_390180644 is one too low",
+  "old": "const FIX_0_390180644: i64 = 3196;",
+  "new": "const FIX_0_390180644: i64 = 3195;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_541196100 is one too high",
+  "old": "const FIX_0_541196100: i64 = 4433;",
+  "new": "const FIX_0_541196100: i64 = 4434;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_541196100 is one too low",
+  "old": "const FIX_0_541196100: i64 = 4433;",
+  "new": "const FIX_0_541196100: i64 = 4432;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_765366865 is one too high",
+  "old": "const FIX_0_765366865: i64 = 6270;",
+  "new": "const FIX_0_765366865: i64 = 6271;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_765366865 is one too low",
+  "old": "const FIX_0_765366865: i64 = 6270;",
+  "new": "const FIX_0_765366865: i64 = 6269;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_899976223 is one too high",
+  "old": "const FIX_0_899976223: i64 = 7373;",
+  "new": "const FIX_0_899976223: i64 = 7374;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_0_899976223 is one too low",
+  "old": "const FIX_0_899976223: i64 = 7373;",
+  "new": "const FIX_0_899976223: i64 = 7372;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_175875602 is one too high",
+  "old": "const FIX_1_175875602: i64 = 9633;",
+  "new": "const FIX_1_175875602: i64 = 9634;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_175875602 is one too low",
+  "old": "const FIX_1_175875602: i64 = 9633;",
+  "new": "const FIX_1_175875602: i64 = 9632;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_501321110 is one too high",
+  "old": "const FIX_1_501321110: i64 = 12299;",
+  "new": "const FIX_1_501321110: i64 = 12300;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_501321110 is one too low",
+  "old": "const FIX_1_501321110: i64 = 12299;",
+  "new": "const FIX_1_501321110: i64 = 12298;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_847759065 is one too high",
+  "old": "const FIX_1_847759065: i64 = 15137;",
+  "new": "const FIX_1_847759065: i64 = 15138;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_847759065 is one too low",
+  "old": "const FIX_1_847759065: i64 = 15137;",
+  "new": "const FIX_1_847759065: i64 = 15136;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_961570560 is one too high",
+  "old": "const FIX_1_961570560: i64 = 16069;",
+  "new": "const FIX_1_961570560: i64 = 16070;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_1_961570560 is one too low",
+  "old": "const FIX_1_961570560: i64 = 16069;",
+  "new": "const FIX_1_961570560: i64 = 16068;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_2_053119869 is one too high",
+  "old": "const FIX_2_053119869: i64 = 16819;",
+  "new": "const FIX_2_053119869: i64 = 16820;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_2_053119869 is one too low",
+  "old": "const FIX_2_053119869: i64 = 16819;",
+  "new": "const FIX_2_053119869: i64 = 16818;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_2_562915447 is one too high",
+  "old": "const FIX_2_562915447: i64 = 20995;",
+  "new": "const FIX_2_562915447: i64 = 20996;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_2_562915447 is one too low",
+  "old": "const FIX_2_562915447: i64 = 20995;",
+  "new": "const FIX_2_562915447: i64 = 20994;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_3_072711026 is one too high",
+  "old": "const FIX_3_072711026: i64 = 25172;",
+  "new": "const FIX_3_072711026: i64 = 25173;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: FIX_3_072711026 is one too low",
+  "old": "const FIX_3_072711026: i64 = 25172;",
+  "new": "const FIX_3_072711026: i64 = 25171;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: CONST_BITS is 12",
+  "old": "const CONST_BITS: u32 = 13;",
+  "new": "const CONST_BITS: u32 = 12;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: PASS1_BITS is 1",
+  "old": "const PASS1_BITS: u32 = 2;",
+  "new": "const PASS1_BITS: u32 = 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: PASS1_BITS is 3",
+  "old": "const PASS1_BITS: u32 = 2;",
+  "new": "const PASS1_BITS: u32 = 3;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: descale does not round",
+  "old": "(x + (1_i64 << (n - 1))) >> n",
+  "new": "x >> n"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: descale rounds up always",
+  "old": "(x + (1_i64 << (n - 1))) >> n",
+  "new": "(x + (1_i64 << n)) >> n"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: descale rounds down at the half",
+  "old": "(x + (1_i64 << (n - 1))) >> n",
+  "new": "(x + (1_i64 << (n - 1)) - 1) >> n"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: the sample is not shifted",
+  "old": "(x.clamp(-128, 127) + 128) as u8",
+  "new": "(x.clamp(-128, 127) + 127) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: the sample clamps one early",
+  "old": "(x.clamp(-128, 127) + 128) as u8",
+  "new": "(x.clamp(-127, 127) + 128) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: the sample clamps one early (top)",
+  "old": "(x.clamp(-128, 127) + 128) as u8",
+  "new": "(x.clamp(-128, 126) + 128) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: the sample wraps",
+  "old": "(x.clamp(-128, 127) + 128) as u8",
+  "new": "(x + 128) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z1 pairs the wrong inputs",
+  "old": "    let z1 = i0 + i3;\n    let z2 = i1 + i2;",
+  "new": "    let z1 = i0 + i2;\n    let z2 = i1 + i2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z2 pairs the wrong inputs",
+  "old": "    let z2 = i1 + i2;\n    let z3 = i0 + i2;",
+  "new": "    let z2 = i1 + i3;\n    let z3 = i0 + i2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z3 pairs the wrong inputs",
+  "old": "    let z3 = i0 + i2;\n    let z4 = i1 + i3;",
+  "new": "    let z3 = i0 + i1;\n    let z4 = i1 + i3;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z4 pairs the wrong inputs",
+  "old": "    let z4 = i1 + i3;\n    let z5",
+  "new": "    let z4 = i1 + i2;\n    let z5"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z5 differs",
+  "old": "let z5 = (z3 + z4) * FIX_1_175875602;",
+  "new": "let z5 = (z3 - z4) * FIX_1_175875602;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: t0 takes the wrong input",
+  "old": "let t0 = i0 * FIX_0_298631336;",
+  "new": "let t0 = i1 * FIX_0_298631336;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: t1 takes the wrong input",
+  "old": "let t1 = i1 * FIX_2_053119869;",
+  "new": "let t1 = i0 * FIX_2_053119869;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: t2 takes the wrong input",
+  "old": "let t2 = i2 * FIX_3_072711026;",
+  "new": "let t2 = i3 * FIX_3_072711026;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: t3 takes the wrong input",
+  "old": "let t3 = i3 * FIX_1_501321110;",
+  "new": "let t3 = i2 * FIX_1_501321110;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z1 has the wrong sign",
+  "old": "let z1 = z1 * -FIX_0_899976223;",
+  "new": "let z1 = z1 * FIX_0_899976223;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z2 has the wrong sign",
+  "old": "let z2 = z2 * -FIX_2_562915447;",
+  "new": "let z2 = z2 * FIX_2_562915447;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z3 has the wrong sign",
+  "old": "let z3 = z3 * -FIX_1_961570560 + z5;",
+  "new": "let z3 = z3 * FIX_1_961570560 + z5;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z4 has the wrong sign",
+  "old": "let z4 = z4 * -FIX_0_390180644 + z5;",
+  "new": "let z4 = z4 * FIX_0_390180644 + z5;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z3 lacks z5",
+  "old": "let z3 = z3 * -FIX_1_961570560 + z5;",
+  "new": "let z3 = z3 * -FIX_1_961570560;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: z4 lacks z5",
+  "old": "let z4 = z4 * -FIX_0_390180644 + z5;",
+  "new": "let z4 = z4 * -FIX_0_390180644;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: output 0",
+  "old": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z4]",
+  "new": "[t0 + z1 + z4, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z4]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: output 1",
+  "old": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z4]",
+  "new": "[t0 + z1 + z3, t1 + z2 + z3, t2 + z2 + z3, t3 + z1 + z4]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: output 2",
+  "old": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z4]",
+  "new": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z4, t3 + z1 + z4]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: odd: output 3",
+  "old": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z4]",
+  "new": "[t0 + z1 + z3, t1 + z2 + z4, t2 + z2 + z3, t3 + z1 + z3]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: z1 differs",
+  "old": "let z1 = (y2 + y6) * FIX_0_541196100;",
+  "new": "let z1 = (y2 - y6) * FIX_0_541196100;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: t2 has the wrong sign",
+  "old": "let t2 = z1 + y6 * -FIX_1_847759065;",
+  "new": "let t2 = z1 + y6 * FIX_1_847759065;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: t2 takes the wrong input",
+  "old": "let t2 = z1 + y6 * -FIX_1_847759065;",
+  "new": "let t2 = z1 + y2 * -FIX_1_847759065;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: t3 takes the wrong input",
+  "old": "let t3 = z1 + y2 * FIX_0_765366865;",
+  "new": "let t3 = z1 + y6 * FIX_0_765366865;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: t0 differs",
+  "old": "let t0 = (y0 + y4) << CONST_BITS;",
+  "new": "let t0 = (y0 - y4) << CONST_BITS;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: t1 differs",
+  "old": "let t1 = (y0 - y4) << CONST_BITS;",
+  "new": "let t1 = (y0 + y4) << CONST_BITS;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: outputs 1 and 2 swapped",
+  "old": "[t0 + t3, t1 + t2, t1 - t2, t0 - t3]",
+  "new": "[t0 + t3, t1 - t2, t1 + t2, t0 - t3]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: even: outputs 0 and 3 swapped",
+  "old": "[t0 + t3, t1 + t2, t1 - t2, t0 - t3]",
+  "new": "[t0 - t3, t1 + t2, t1 - t2, t0 + t3]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the quantiser is added",
+  "old": "for col in 0..8 {\n        let dq = |row: usize| -> i64 {\n            i64::from(i32::from(coef[row * 8 + col]) * i32::from(quant[row * 8 + col]))",
+  "new": "for col in 0..8 {\n        let dq = |row: usize| -> i64 {\n            i64::from(i32::from(coef[row * 8 + col]) + i32::from(quant[row * 8 + col]))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the quantiser is transposed",
+  "old": "for col in 0..8 {\n        let dq = |row: usize| -> i64 {\n            i64::from(i32::from(coef[row * 8 + col]) * i32::from(quant[row * 8 + col]))",
+  "new": "for col in 0..8 {\n        let dq = |row: usize| -> i64 {\n            i64::from(i32::from(coef[row * 8 + col]) * i32::from(quant[col * 8 + row]))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: a column with only row 7 counts as DC-only",
+  "old": "if (1..8).all(|row| coef[row * 8 + col] == 0) {",
+  "new": "if (1..7).all(|row| coef[row * 8 + col] == 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: a column with only row 1 counts as DC-only",
+  "old": "if (1..8).all(|row| coef[row * 8 + col] == 0) {",
+  "new": "if (2..8).all(|row| coef[row * 8 + col] == 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the shortcut is never taken",
+  "old": "if (1..8).all(|row| coef[row * 8 + col] == 0) {",
+  "new": "if false {",
+  "equivalent": "the shortcut computes exactly what the full transform does for such a column"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the DC shortcut is not scaled",
+  "old": "let dc = (dq(0) << PASS1_BITS) as i32;",
+  "new": "let dc = dq(0) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the DC shortcut fills one row less",
+  "old": "            for row in 0..8 {\n                ws[row * 8 + col] = dc;",
+  "new": "            for row in 0..7 {\n                ws[row * 8 + col] = dc;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 0",
+  "old": "ws[col] = descale(t10 + t3, shift) as i32;",
+  "new": "ws[col] = descale(t10 - t3, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 7",
+  "old": "ws[7 * 8 + col] = descale(t10 - t3, shift) as i32;",
+  "new": "ws[7 * 8 + col] = descale(t10 + t3, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 1",
+  "old": "ws[8 + col] = descale(t11 + t2, shift) as i32;",
+  "new": "ws[8 + col] = descale(t11 - t2, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 6",
+  "old": "ws[6 * 8 + col] = descale(t11 - t2, shift) as i32;",
+  "new": "ws[6 * 8 + col] = descale(t11 + t2, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 2",
+  "old": "ws[2 * 8 + col] = descale(t12 + t1, shift) as i32;",
+  "new": "ws[2 * 8 + col] = descale(t12 - t1, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 5",
+  "old": "ws[5 * 8 + col] = descale(t12 - t1, shift) as i32;",
+  "new": "ws[5 * 8 + col] = descale(t12 + t1, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 3",
+  "old": "ws[3 * 8 + col] = descale(t13 + t0, shift) as i32;",
+  "new": "ws[3 * 8 + col] = descale(t13 - t0, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: ws 4",
+  "old": "ws[4 * 8 + col] = descale(t13 - t0, shift) as i32;",
+  "new": "ws[4 * 8 + col] = descale(t13 + t0, shift) as i32;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the shift is one more",
+  "old": "        let shift = CONST_BITS - PASS1_BITS;\n        ws[col]",
+  "new": "        let shift = CONST_BITS - PASS1_BITS + 1;\n        ws[col]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the even part takes the wrong rows",
+  "old": "let [t10, t11, t12, t13] = even_part(dq(0), dq(2), dq(4), dq(6));\n        let [t0, t1, t2, t3] = odd_part(dq(7), dq(5), dq(3), dq(1));\n        let shift",
+  "new": "let [t10, t11, t12, t13] = even_part(dq(0), dq(2), dq(6), dq(4));\n        let [t0, t1, t2, t3] = odd_part(dq(7), dq(5), dq(3), dq(1));\n        let shift"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 1: the odd part takes the wrong rows",
+  "old": "let [t0, t1, t2, t3] = odd_part(dq(7), dq(5), dq(3), dq(1));\n        let shift",
+  "new": "let [t0, t1, t2, t3] = odd_part(dq(7), dq(5), dq(1), dq(3));\n        let shift"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: a row with only w[7] counts as DC-only",
+  "old": "if w[1..].iter().all(|&v| v == 0) {",
+  "new": "if w[1..7].iter().all(|&v| v == 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: a row with only w[1] counts as DC-only",
+  "old": "if w[1..].iter().all(|&v| v == 0) {",
+  "new": "if w[2..].iter().all(|&v| v == 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the shortcut is never taken",
+  "old": "if w[1..].iter().all(|&v| v == 0) {",
+  "new": "if false {",
+  "equivalent": "the shortcut computes exactly what the full transform does for such a row"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the DC shortcut shifts by 4",
+  "old": "let dc = sample(descale(i64::from(w[0]), PASS1_BITS + 3));",
+  "new": "let dc = sample(descale(i64::from(w[0]), PASS1_BITS + 2));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the DC shortcut shifts by 6",
+  "old": "let dc = sample(descale(i64::from(w[0]), PASS1_BITS + 3));",
+  "new": "let dc = sample(descale(i64::from(w[0]), PASS1_BITS + 4));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the DC shortcut fills one sample less",
+  "old": "            dest.fill(dc);",
+  "new": "            dest[..7].fill(dc);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the shift is one less",
+  "old": "let shift = CONST_BITS + PASS1_BITS + 3;\n        if w[1..]",
+  "new": "let shift = CONST_BITS + PASS1_BITS + 2;\n        if w[1..]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the shift is one more",
+  "old": "let shift = CONST_BITS + PASS1_BITS + 3;\n        if w[1..]",
+  "new": "let shift = CONST_BITS + PASS1_BITS + 4;\n        if w[1..]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 0",
+  "old": "dest[0] = sample(descale(t10 + t3, shift));",
+  "new": "dest[0] = sample(descale(t10 - t3, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 7",
+  "old": "dest[7] = sample(descale(t10 - t3, shift));",
+  "new": "dest[7] = sample(descale(t10 + t3, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 1",
+  "old": "dest[1] = sample(descale(t11 + t2, shift));",
+  "new": "dest[1] = sample(descale(t11 - t2, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 6",
+  "old": "dest[6] = sample(descale(t11 - t2, shift));",
+  "new": "dest[6] = sample(descale(t11 + t2, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 2",
+  "old": "dest[2] = sample(descale(t12 + t1, shift));",
+  "new": "dest[2] = sample(descale(t12 - t1, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 5",
+  "old": "dest[5] = sample(descale(t12 - t1, shift));",
+  "new": "dest[5] = sample(descale(t12 + t1, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 3",
+  "old": "dest[3] = sample(descale(t13 + t0, shift));",
+  "new": "dest[3] = sample(descale(t13 - t0, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: out 4",
+  "old": "dest[4] = sample(descale(t13 - t0, shift));",
+  "new": "dest[4] = sample(descale(t13 + t0, shift));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the rows are not stride apart",
+  "old": "let dest = &mut out[row * stride..row * stride + 8];",
+  "new": "let dest = &mut out[row * 8..row * 8 + 8];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the even part takes the wrong inputs",
+  "old": "i64::from(w[0]),\n            i64::from(w[2]),\n            i64::from(w[4]),\n            i64::from(w[6]),\n        );\n        let [t0, t1, t2, t3] = odd_part(\n            i64::from(w[7]),",
+  "new": "i64::from(w[0]),\n            i64::from(w[2]),\n            i64::from(w[6]),\n            i64::from(w[4]),\n        );\n        let [t0, t1, t2, t3] = odd_part(\n            i64::from(w[7]),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/idct.rs",
+  "name": "I: pass 2: the odd part takes the wrong inputs",
+  "old": "            i64::from(w[7]),\n            i64::from(w[5]),\n            i64::from(w[3]),\n            i64::from(w[1]),\n        );\n        dest[0]",
+  "new": "            i64::from(w[7]),\n            i64::from(w[5]),\n            i64::from(w[1]),\n            i64::from(w[3]),\n        );\n        dest[0]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: any equal ratio is full size",
+  "old": "Ok(if h == hmax && v == vmax {",
+  "new": "Ok(if h == hmax || v == vmax {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V1 needs only the horizontal ratio",
+  "old": "} else if h * 2 == hmax && v == vmax {",
+  "new": "} else if h * 2 == hmax {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V1 takes the vertical half too",
+  "old": "} else if h * 2 == hmax && v == vmax {",
+  "new": "} else if h * 2 == hmax || v == vmax {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V1 fancy from width 2",
+  "old": "        if width > 2 {\n            Method::H2V1",
+  "new": "        if width >= 2 {\n            Method::H2V1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V1 fancy only from width 4",
+  "old": "        if width > 2 {\n            Method::H2V1",
+  "new": "        if width > 3 {\n            Method::H2V1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H1V2 needs only the vertical ratio",
+  "old": "} else if h == hmax && v * 2 == vmax {",
+  "new": "} else if v * 2 == vmax {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V2 needs only one ratio",
+  "old": "} else if h * 2 == hmax && v * 2 == vmax {",
+  "new": "} else if h * 2 == hmax || v * 2 == vmax {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V2 fancy from width 2",
+  "old": "        if width > 2 {\n            Method::H2V2",
+  "new": "        if width >= 2 {\n            Method::H2V2"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: H2V2 fancy only from width 4",
+  "old": "        if width > 2 {\n            Method::H2V2",
+  "new": "        if width > 3 {\n            Method::H2V2"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: a replicated 2x1 is 1x2",
+  "old": "Method::Replicate { h: 2, v: 1 }\n        }",
+  "new": "Method::Replicate { h: 1, v: 2 }\n        }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: a replicated 2x2 is 2x1",
+  "old": "Method::Replicate { h: 2, v: 2 }\n        }",
+  "new": "Method::Replicate { h: 2, v: 1 }\n        }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: whole ratios either way",
+  "old": "} else if hmax % h == 0 && vmax % v == 0 {",
+  "new": "} else if hmax % h == 0 || vmax % v == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: the horizontal ratio is the vertical",
+  "old": "            h: (hmax / h) as usize,\n            v: (vmax / v) as usize,",
+  "new": "            h: (vmax / v) as usize,\n            v: (hmax / h) as usize,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: method: only the horizontal ratio is checked",
+  "old": "} else if hmax % h == 0 && vmax % v == 0 {",
+  "new": "} else if hmax % h == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the grey space has three channels",
+  "old": "Self::Grey => 1,",
+  "new": "Self::Grey => 3,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row length: replicated rows are too short",
+  "old": "Method::Replicate { h, .. } => self.width * h,",
+  "new": "Method::Replicate { h, .. } => self.width,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row length: doubled rows are too short",
+  "old": "Method::H2V1 | Method::H2V2 => self.width * 2,",
+  "new": "Method::H2V1 | Method::H2V2 => self.width,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the even rows take the row below",
+  "old": "(self.line(near), self.line(near.saturating_sub(1)), 1)",
+  "new": "(self.line(near), self.line((near + 1).min(self.height - 1)), 1)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the first row has no row above",
+  "old": "(self.line(near), self.line(near.saturating_sub(1)), 1)",
+  "new": "(self.line(near), self.line(near - 1), 1)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the even rows have the other bias",
+  "old": "(self.line(near), self.line(near.saturating_sub(1)), 1)",
+  "new": "(self.line(near), self.line(near.saturating_sub(1)), 2)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the odd rows have the other bias",
+  "old": "(self.line(near), self.line(below), 2)",
+  "new": "(self.line(near), self.line(below), 1)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the last row has no row below",
+  "old": "let below = (near + 1).min(self.height - 1);",
+  "new": "let below = near + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the odd rows take the row above",
+  "old": "let below = (near + 1).min(self.height - 1);",
+  "new": "let below = near.saturating_sub(1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the rows are not halved",
+  "old": "        let near = y / 2;\n        if y % 2 == 0 {",
+  "new": "        let near = y;\n        if y % 2 == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: neighbours: the parity is inverted",
+  "old": "        let near = y / 2;\n        if y % 2 == 0 {",
+  "new": "        let near = y / 2;\n        if y % 2 == 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: a replicated component is read at the wrong row",
+  "old": "for (&sample, run) in self.line(y / v).iter().zip(out.chunks_exact_mut(h)) {",
+  "new": "for (&sample, run) in self.line(y / h).iter().zip(out.chunks_exact_mut(h)) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: a replicated component is read without the division",
+  "old": "for (&sample, run) in self.line(y / v).iter().zip(out.chunks_exact_mut(h)) {",
+  "new": "for (&sample, run) in self.line(y).iter().zip(out.chunks_exact_mut(h)) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: a replicated component is repeated v times across",
+  "old": "for (&sample, run) in self.line(y / v).iter().zip(out.chunks_exact_mut(h)) {",
+  "new": "for (&sample, run) in self.line(y / v).iter().zip(out.chunks_exact_mut(v)) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: H1V2 weights",
+  "old": "*o = ((3 * u32::from(n) + u32::from(f) + bias) >> 2) as u8;",
+  "new": "*o = ((3 * u32::from(n) + u32::from(f)) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: H1V2 weights the far row",
+  "old": "*o = ((3 * u32::from(n) + u32::from(f) + bias) >> 2) as u8;",
+  "new": "*o = ((u32::from(n) + 3 * u32::from(f) + bias) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: row: H2V2 ignores the far row",
+  "old": "                upsample_h2v2(near, far, out);",
+  "new": "                upsample_h2v2(near, near, out);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the first sample is smoothed",
+  "old": "    out[0] = row[0];\n    out[1]",
+  "new": "    out[0] = ((3 * at(0) + at(1) + 1) >> 2) as u8;\n    out[1]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the second sample is rounded as the first",
+  "old": "out[1] = ((3 * at(0) + at(1) + 2) >> 2) as u8;",
+  "new": "out[1] = ((3 * at(0) + at(1) + 1) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the left samples round like the right",
+  "old": "out[2 * i] = ((three + at(i - 1) + 1) >> 2) as u8;",
+  "new": "out[2 * i] = ((three + at(i - 1) + 2) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the right samples round like the left",
+  "old": "out[2 * i + 1] = ((three + at(i + 1) + 2) >> 2) as u8;",
+  "new": "out[2 * i + 1] = ((three + at(i + 1) + 1) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the left samples take the right neighbour",
+  "old": "out[2 * i] = ((three + at(i - 1) + 1) >> 2) as u8;",
+  "new": "out[2 * i] = ((three + at(i + 1) + 1) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the next to last sample rounds like the right",
+  "old": "out[2 * n - 2] = ((3 * at(n - 1) + at(n - 2) + 1) >> 2) as u8;",
+  "new": "out[2 * n - 2] = ((3 * at(n - 1) + at(n - 2) + 2) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the last sample is smoothed",
+  "old": "out[2 * n - 1] = row[n - 1];",
+  "new": "out[2 * n - 1] = ((3 * at(n - 1) + at(n - 2) + 2) >> 2) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v1: the interior stops one early",
+  "old": "    for i in 1..n - 1 {\n        let three",
+  "new": "    for i in 1..n - 2 {\n        let three"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the first sample is not weighted 4 to 1",
+  "old": "out[0] = ((this * 4 + 8) >> 4) as u8;",
+  "new": "out[0] = ((this * 4 + 7) >> 4) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the second sample rounds like the first",
+  "old": "out[1] = ((this * 3 + next + 7) >> 4) as u8;\n    let mut last",
+  "new": "out[1] = ((this * 3 + next + 8) >> 4) as u8;\n    let mut last"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the left samples round like the right",
+  "old": "out[2 * i] = ((this * 3 + last + 8) >> 4) as u8;",
+  "new": "out[2 * i] = ((this * 3 + last + 7) >> 4) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the right samples round like the left",
+  "old": "out[2 * i + 1] = ((this * 3 + next + 7) >> 4) as u8;\n        last",
+  "new": "out[2 * i + 1] = ((this * 3 + next + 8) >> 4) as u8;\n        last"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the column weights are inverted",
+  "old": "let column = |i: usize| 3 * u32::from(near[i]) + u32::from(far[i]);",
+  "new": "let column = |i: usize| u32::from(near[i]) + 3 * u32::from(far[i]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the next to last sample rounds like the right",
+  "old": "out[2 * n - 2] = ((this * 3 + last + 8) >> 4) as u8;",
+  "new": "out[2 * n - 2] = ((this * 3 + last + 7) >> 4) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the last sample rounds like the first",
+  "old": "out[2 * n - 1] = ((this * 4 + 7) >> 4) as u8;",
+  "new": "out[2 * n - 1] = ((this * 4 + 8) >> 4) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the last sample is not weighted 4 to 1",
+  "old": "out[2 * n - 1] = ((this * 4 + 7) >> 4) as u8;",
+  "new": "out[2 * n - 1] = ((this * 3 + last + 7) >> 4) as u8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: h2v2: the interior does not slide",
+  "old": "        last = this;\n        this = next;\n    }\n    out[2 * n - 2]",
+  "new": "        this = next;\n    }\n    out[2 * n - 2]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cr to R: one too high",
+  "old": "91_881 * x + 32_768",
+  "new": "91_882 * x + 32_768",
+  "equivalent": "no chroma value in -128..=127 rounds differently with the constant one higher (checked over the whole range)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cr to R: no rounding",
+  "old": "t.cr_r[i] = (91_881 * x + 32_768) >> 16;",
+  "new": "t.cr_r[i] = (91_881 * x) >> 16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cb to B: one too high",
+  "old": "116_130 * x + 32_768",
+  "new": "116_131 * x + 32_768",
+  "equivalent": "no chroma value in -128..=127 rounds differently with the constant one higher (checked over the whole range)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cb to B: no rounding",
+  "old": "t.cb_b[i] = (116_130 * x + 32_768) >> 16;",
+  "new": "t.cb_b[i] = (116_130 * x) >> 16;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cr to G: one too low",
+  "old": "t.cr_g[i] = -46_802 * x;",
+  "new": "t.cr_g[i] = -46_803 * x;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cr to G: one too high",
+  "old": "t.cr_g[i] = -46_802 * x;",
+  "new": "t.cr_g[i] = -46_801 * x;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cb to G: one too low",
+  "old": "t.cb_g[i] = -22_554 * x + 32_768;",
+  "new": "t.cb_g[i] = -22_555 * x + 32_768;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: Cb to G: no rounding",
+  "old": "t.cb_g[i] = -22_554 * x + 32_768;",
+  "new": "t.cb_g[i] = -22_554 * x;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the chroma offset is 127",
+  "old": "let x = i as i32 - 128;\n            t.cr_r[i]",
+  "new": "let x = i as i32 - 127;\n            t.cr_r[i]"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the clamp stops at 254",
+  "old": "v.clamp(0, 255) as u8",
+  "new": "v.clamp(0, 254) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the clamp starts at 1",
+  "old": "v.clamp(0, 255) as u8",
+  "new": "v.clamp(1, 255) as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the clamp wraps",
+  "old": "v.clamp(0, 255) as u8",
+  "new": "v as u8"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: G: the sum is shifted by 15",
+  "old": "(tables.cb_g[cb] + tables.cr_g[cr]) >> 16",
+  "new": "(tables.cb_g[cb] + tables.cr_g[cr]) >> 15"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: G: only Cb",
+  "old": "(tables.cb_g[cb] + tables.cr_g[cr]) >> 16",
+  "new": "tables.cb_g[cb] >> 16"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: R takes Cb",
+  "old": "pixel[0] = clamp(y + tables.cr_r[cr]);",
+  "new": "pixel[0] = clamp(y + tables.cr_r[cb]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: B takes Cr",
+  "old": "pixel[2] = clamp(y + tables.cb_b[cb]);",
+  "new": "pixel[2] = clamp(y + tables.cb_b[cr]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the chroma planes are swapped",
+  "old": "(Space::YCbCr, [luma, blue, red]) => {",
+  "new": "(Space::YCbCr, [luma, red, blue]) => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: RGB planes are swapped",
+  "old": "                    pixel[1] = g[x];\n                    pixel[2] = b[x];",
+  "new": "                    pixel[1] = b[x];\n                    pixel[2] = g[x];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: grey takes a column too few",
+  "old": "(Space::Grey, [grey]) => out_row.copy_from_slice(&grey[..width]),",
+  "new": "(Space::Grey, [grey]) => out_row.copy_from_slice(&grey[1..width + 1]),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the last row is not written",
+  "old": "        .chunks_exact_mut(width * channels)\n        .take(height)\n",
+  "new": "        .chunks_exact_mut(width * channels)\n        .take(height - 1)\n"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/output.rs",
+  "name": "O: the row buffers are not rewound",
+  "old": "    budget.rewind_to(mark);\n    Ok(())",
+  "new": "    Ok(())"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the zigzag order has two entries swapped",
+  "old": "    0, 1, 8, 16, 9, 2, 3, 10,",
+  "new": "    0, 1, 8, 9, 16, 2, 3, 10,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the zigzag order has its last entries swapped",
+  "old": "52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63,",
+  "new": "52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 63, 62,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ICC cap is doubled",
+  "old": "const MAX_ICC_BYTES: usize = 8 << 20;",
+  "new": "const MAX_ICC_BYTES: usize = 8 << 21;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ICC cap is one byte more",
+  "old": "const MAX_ICC_BYTES: usize = 8 << 20;",
+  "new": "const MAX_ICC_BYTES: usize = (8 << 20) + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ICC cap is one byte less",
+  "old": "const MAX_ICC_BYTES: usize = 8 << 20;",
+  "new": "const MAX_ICC_BYTES: usize = (8 << 20) - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: scans: one fewer",
+  "old": "const MAX_SCANS: u32 = 1024;",
+  "new": "const MAX_SCANS: u32 = 1023;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: scans: one more",
+  "old": "const MAX_SCANS: u32 = 1024;",
+  "new": "const MAX_SCANS: u32 = 1025;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: blocks in an MCU: one fewer",
+  "old": "const MAX_BLOCKS_IN_MCU: u32 = 10;",
+  "new": "const MAX_BLOCKS_IN_MCU: u32 = 9;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: blocks in an MCU: one more",
+  "old": "const MAX_BLOCKS_IN_MCU: u32 = 10;",
+  "new": "const MAX_BLOCKS_IN_MCU: u32 = 11;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: junk is free",
+  "old": "            i += 1;\n            *skipped += 1;",
+  "new": "            i += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: junk costs two",
+  "old": "            i += 1;\n            *skipped += 1;",
+  "new": "            i += 1;\n            *skipped += 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: a stuffed zero is cheap",
+  "old": "        *skipped += 2;\n        i += 1;",
+  "new": "        *skipped += 1;\n        i += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: a stuffed zero is free",
+  "old": "        *skipped += 2;\n        i += 1;",
+  "new": "        i += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: only one fill byte is allowed",
+  "old": "        while *data.get(i)? == 0xFF {\n            i += 1;\n        }",
+  "new": "        if *data.get(i)? == 0xFF {\n            i += 1;\n        }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: find_marker: the code 01 is skipped",
+  "old": "        if code != 0 {\n            return Some((i, code));",
+  "new": "        if code > 1 {\n            return Some((i, code));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: an empty segment is refused",
+  "old": "    if length < 2 {",
+  "new": "    if length <= 2 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: a length of 1 is accepted",
+  "old": "    if length < 2 {",
+  "new": "    if length < 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: the payload is one byte short",
+  "old": "let Some(payload) = data.get(at + 2..at + length) else {",
+  "new": "let Some(payload) = data.get(at + 2..at + length - 1) else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: the next marker is looked for inside the payload",
+  "old": "    Ok((payload, at + length))",
+  "new": "    Ok((payload, at + length - 1))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: a cut header is corrupt",
+  "old": "return Err(truncated(\"the file ends inside a segment header\"));",
+  "new": "return Err(corrupt(\"the file ends inside a segment header\"));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: segment: a cut segment is corrupt",
+  "old": "return Err(truncated(\"the file ends inside a segment\"));",
+  "new": "return Err(corrupt(\"the file ends inside a segment\"));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: warnings repeat",
+  "old": "if !self.warnings.iter().any(|w| w.code == code) {",
+  "new": "if true {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the start of the image is not checked",
+  "old": "if !data.starts_with(&[0xFF, 0xD8]) {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the start of the image is a byte",
+  "old": "if !data.starts_with(&[0xFF, 0xD8]) {",
+  "new": "if !data.starts_with(&[0xFF]) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the first marker is looked for from byte 1",
+  "old": "        let mut pos = 2;\n        let mut end_of_image",
+  "new": "        let mut pos = 1;\n        let mut end_of_image"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the first marker is looked for from byte 3",
+  "old": "        let mut pos = 2;\n        let mut end_of_image",
+  "new": "        let mut pos = 3;\n        let mut end_of_image"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the markers are not counted",
+  "old": "            budget.structure(1)?;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the deadline is not checked between markers",
+  "old": "            budget.tick()?;\n            let Some((code_pos, marker))",
+  "new": "            let Some((code_pos, marker))",
+  "equivalent": "the deadline is only observable with a clock; every other test runs without one"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a second start of image is ignored",
+  "old": "0xD8 => return Err(corrupt(\"a second start-of-image marker\")),",
+  "new": "0xD8 => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the end of the image is where its marker starts",
+  "old": "end_of_image = Some(code_pos + 1);",
+  "new": "end_of_image = Some(code_pos);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the end of the image is after its code",
+  "old": "end_of_image = Some(code_pos + 1);",
+  "new": "end_of_image = Some(code_pos + 2);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the end of the image does not end the file",
+  "old": "                    end_of_image = Some(code_pos + 1);\n                    break;",
+  "new": "                    end_of_image = Some(code_pos + 1);\n                    pos = code_pos + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: RST7 is not a stray marker",
+  "old": "0x01 | 0xD0..=0xD7 => {",
+  "new": "0x01 | 0xD0..=0xD6 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: RST0 is not a stray marker",
+  "old": "0x01 | 0xD0..=0xD7 => {",
+  "new": "0x01 | 0xD1..=0xD7 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: TEM is not a stray marker",
+  "old": "0x01 | 0xD0..=0xD7 => {",
+  "new": "0xD0..=0xD7 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a stray marker is not counted",
+  "old": "                    self.stray_markers += 1;\n                    pos = code_pos + 1;",
+  "new": "                    pos = code_pos + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a stray marker is not skipped",
+  "old": "                    self.stray_markers += 1;\n                    pos = code_pos + 1;",
+  "new": "                    self.stray_markers += 1;\n                    pos = code_pos;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF2 is unknown",
+  "old": "                        0xC0..=0xC2 => {",
+  "new": "                        0xC0..=0xC1 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF0 is unknown",
+  "old": "                        0xC0..=0xC2 => {",
+  "new": "                        0xC1..=0xC2 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the frame is read but reading goes on",
+  "old": "                            if stop_at_frame {\n                                return Ok(());\n                            }",
+  "new": "                            if false {\n                                return Ok(());\n                            }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DHT is skipped",
+  "old": "0xC4 => self.read_huffman_tables(payload)?,",
+  "new": "0xC4 => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DQT is skipped",
+  "old": "0xDB => self.read_quant_tables(payload)?,",
+  "new": "0xDB => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DRI is skipped",
+  "old": "0xDD => self.read_restart_interval(payload)?,",
+  "new": "0xDD => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan in a probe is refused with another reading",
+  "old": "                            if stop_at_frame {\n                                return Err(corrupt(\"a scan comes before the frame header\"));\n                            }\n",
+  "new": "",
+  "equivalent": "read_scan reports the same error when there is no frame: probing stops at the frame, so a scan seen with `stop_at_frame` has no frame before it"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: APP15 is unknown",
+  "old": "0xE0..=0xEF => self.read_application(marker, payload),",
+  "new": "0xE0..=0xEE => self.read_application(marker, payload),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: APP0 is unknown",
+  "old": "0xE0..=0xEF => self.read_application(marker, payload),",
+  "new": "0xE1..=0xEF => self.read_application(marker, payload),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: comments are unknown",
+  "old": "0xFE | 0xCC | 0xDC => {}",
+  "new": "0xCC | 0xDC => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the arithmetic conditioning table is unknown",
+  "old": "0xFE | 0xCC | 0xDC => {}",
+  "new": "0xFE | 0xDC => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DNL is unknown",
+  "old": "0xFE | 0xCC | 0xDC => {}",
+  "new": "0xFE | 0xCC => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF3 is not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF5 to 7 are not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC9..=0xCB | 0xCD..=0xCF => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF9 to 11 are not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC5..=0xC7 | 0xCD..=0xCF => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF13 to 15 are not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF7 is not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC5..=0xC6 | 0xC9..=0xCB | 0xCD..=0xCF => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF11 is not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCA | 0xCD..=0xCF => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF15 is not refused as such",
+  "old": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {",
+  "new": "0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCE => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DHP is not refused as such",
+  "old": "0xDE | 0xDF => return Err(unsupported(\"hierarchical JPEG is not decoded\")),",
+  "new": "0xDE => return Err(unsupported(\"hierarchical JPEG is not decoded\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXP is not refused as such",
+  "old": "0xDE | 0xDF => return Err(unsupported(\"hierarchical JPEG is not decoded\")),",
+  "new": "0xDF => return Err(unsupported(\"hierarchical JPEG is not decoded\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JPEG-LS SOF55 is not refused as such",
+  "old": "0xF7 | 0xF8 => return Err(unsupported(\"JPEG-LS is not decoded\")),",
+  "new": "0xF8 => return Err(unsupported(\"JPEG-LS is not decoded\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JPEG-LS LSE is not refused as such",
+  "old": "0xF7 | 0xF8 => return Err(unsupported(\"JPEG-LS is not decoded\")),",
+  "new": "0xF7 => return Err(unsupported(\"JPEG-LS is not decoded\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an unknown marker is unsupported",
+  "old": "return Err(corrupt(format!(\"unknown marker 0xFF{other:02X}\")));",
+  "new": "return Err(unsupported(format!(\"unknown marker 0xFF{other:02X}\")));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing frame is a truncation after the end",
+  "old": "                corrupt(\"the file ends without a frame header\")\n            } else {\n                truncated(\"the file ends before the frame header\")",
+  "new": "                truncated(\"the file ends without a frame header\")\n            } else {\n                truncated(\"the file ends before the frame header\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing frame is corrupt at the end of the data",
+  "old": "                corrupt(\"the file ends without a frame header\")\n            } else {\n                truncated(\"the file ends before the frame header\")",
+  "new": "                corrupt(\"the file ends without a frame header\")\n            } else {\n                corrupt(\"the file ends before the frame header\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing scan is a truncation after the end",
+  "old": "                corrupt(\"the file ends without a scan\")\n            } else {\n                truncated(\"the file ends before the first scan\")",
+  "new": "                truncated(\"the file ends without a scan\")\n            } else {\n                truncated(\"the file ends before the first scan\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing scan is corrupt at the end of the data",
+  "old": "                corrupt(\"the file ends without a scan\")\n            } else {\n                truncated(\"the file ends before the first scan\")",
+  "new": "                corrupt(\"the file ends without a scan\")\n            } else {\n                corrupt(\"the file ends before the first scan\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a file without scans is decoded",
+  "old": "        if self.scans == 0 {\n            return Err(if end_of_image.is_some() {",
+  "new": "        if false {\n            return Err(if end_of_image.is_some() {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a probe reads on to the scans",
+  "old": "        if stop_at_frame {\n            return Ok(());\n        }\n        if self.scans == 0 {",
+  "new": "        if self.scans == 0 {",
+  "equivalent": "a probe returns at the frame header inside the loop; after the loop it could only be reached without a frame, which has failed already"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing end of image is not reported",
+  "old": "            None => self.warn(\n                \"jpeg.missing-eoi\",",
+  "new": "            None => self.warn(\n                \"jpeg.missing-eoi-unused\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: data after the end of image is not reported",
+  "old": "            Some(after) if after < data.len() => {",
+  "new": "            Some(after) if after + 1 < data.len() => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: data after the end of image is reported at the end too",
+  "old": "            Some(after) if after < data.len() => {",
+  "new": "            Some(after) if after <= data.len() => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a frame header may have extra bytes",
+  "old": "if rest.len() != 3 * count {",
+  "new": "if rest.len() < 3 * count {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a frame header may be short",
+  "old": "if rest.len() != 3 * count {",
+  "new": "if rest.len() > 3 * count {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: 12 bits are corrupt",
+  "old": "12 => return Err(unsupported(\"12-bit samples are not decoded\")),",
+  "new": "12 => return Err(corrupt(\"12-bit samples are not decoded\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: 16 bits are unsupported",
+  "old": "other => return Err(corrupt(format!(\"a sample precision of {other} bits\"))),",
+  "new": "other => return Err(unsupported(format!(\"a sample precision of {other} bits\"))),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a width of zero is accepted",
+  "old": "        if width == 0 {\n            return Err(corrupt(\"an image 0 pixels wide\"));\n        }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a width of zero is unsupported",
+  "old": "return Err(corrupt(\"an image 0 pixels wide\"));",
+  "new": "return Err(unsupported(\"an image 0 pixels wide\"));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a height of zero is corrupt",
+  "old": "return Err(unsupported(\n                \"an image whose height is set by a DNL marker is not decoded\",",
+  "new": "return Err(corrupt(\n                \"an image whose height is set by a DNL marker is not decoded\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a height of zero is accepted",
+  "old": "        if height == 0 {\n            return Err(unsupported(\n                \"an image whose height is set by a DNL marker is not decoded\",\n            ));\n        }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: other counts are corrupt",
+  "old": "return Err(unsupported(format!(\n                    \"a frame of {n} components is not decoded\"",
+  "new": "return Err(corrupt(format!(\n                    \"a frame of {n} components is not decoded\""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: no components is unsupported",
+  "old": "0 => return Err(corrupt(\"a frame without components\")),",
+  "new": "0 => return Err(unsupported(\"a frame without components\")),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: four components are corrupt",
+  "old": "            4 => {\n                return Err(unsupported(",
+  "new": "            4 => {\n                return Err(corrupt("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: two components are accepted",
+  "old": "            1 | 3 => {}",
+  "new": "            1 | 2 | 3 => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the size is not checked",
+  "old": "        budget.check_image(u64::from(width), u64::from(height))?;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: sampling factors above 3 are refused",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(1..=3).contains(&h) || !(1..=4).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: vertical sampling factors above 3 are refused",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(1..=4).contains(&h) || !(1..=3).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sampling factor of 0 is accepted",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(0..=4).contains(&h) || !(1..=4).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sampling factor of 5 is accepted",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(1..=5).contains(&h) || !(1..=4).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a vertical sampling factor of 0 is accepted",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(1..=4).contains(&h) || !(0..=4).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a vertical sampling factor of 5 is accepted",
+  "old": "if !(1..=4).contains(&h) || !(1..=4).contains(&v) {",
+  "new": "if !(1..=4).contains(&h) || !(1..=5).contains(&v) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the sampling factors are read the wrong way round",
+  "old": "let (h, v) = (u32::from(c[1] >> 4), u32::from(c[1] & 15));",
+  "new": "let (v, h) = (u32::from(c[1] >> 4), u32::from(c[1] & 15));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: quantisation table 3 is refused",
+  "old": "            if table > 3 {\n                return Err(corrupt(format!(\"quantisation table selector {table}\")));",
+  "new": "            if table >= 3 {\n                return Err(corrupt(format!(\"quantisation table selector {table}\")));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: quantisation table 4 is accepted",
+  "old": "            if table > 3 {\n                return Err(corrupt(format!(\"quantisation table selector {table}\")));",
+  "new": "            if table > 4 {\n                return Err(corrupt(format!(\"quantisation table selector {table}\")));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a component id may be used twice",
+  "old": "            if comps.iter().any(|other| other.id == c[0]) {",
+  "new": "            if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the component width rounds down",
+  "old": "c.width = (width * c.h).div_ceil(h_max);",
+  "new": "c.width = (width * c.h) / h_max;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the component height rounds down",
+  "old": "c.height = (height * c.v).div_ceil(v_max);",
+  "new": "c.height = (height * c.v) / v_max;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the component width uses the wrong factor",
+  "old": "c.width = (width * c.h).div_ceil(h_max);",
+  "new": "c.width = (width * c.v).div_ceil(h_max);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the component height uses the wrong factor",
+  "old": "c.height = (height * c.v).div_ceil(v_max);",
+  "new": "c.height = (height * c.h).div_ceil(v_max);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks across round down",
+  "old": "c.blocks_w = c.width.div_ceil(8);",
+  "new": "c.blocks_w = c.width / 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks down round down",
+  "old": "c.blocks_h = c.height.div_ceil(8);",
+  "new": "c.blocks_h = c.height / 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks across use the height",
+  "old": "c.blocks_w = c.width.div_ceil(8);",
+  "new": "c.blocks_w = c.height.div_ceil(8);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the MCUs across round down",
+  "old": "mcus_x: width.div_ceil(8 * h_max),",
+  "new": "mcus_x: width / (8 * h_max),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the MCUs down round down",
+  "old": "mcus_y: height.div_ceil(8 * v_max),",
+  "new": "mcus_y: height / (8 * v_max),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the MCUs across use the vertical factor",
+  "old": "mcus_x: width.div_ceil(8 * h_max),",
+  "new": "mcus_x: width.div_ceil(8 * v_max),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF1 is progressive",
+  "old": "progressive: marker == 0xC2,",
+  "new": "progressive: marker >= 0xC1,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: SOF0 is progressive",
+  "old": "progressive: marker == 0xC2,",
+  "new": "progressive: marker != 0xC1,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the largest factors are the smallest",
+  "old": "let h_max = comps.iter().map(|c| c.h).max().unwrap_or(1);",
+  "new": "let h_max = comps.iter().map(|c| c.h).min().unwrap_or(1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the largest vertical factor is the smallest",
+  "old": "let v_max = comps.iter().map(|c| c.v).max().unwrap_or(1);",
+  "new": "let v_max = comps.iter().map(|c| c.v).min().unwrap_or(1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table with no symbols is cut short",
+  "old": "            if rest.len() < 17 {",
+  "new": "            if rest.len() <= 17 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table class of 2 is accepted",
+  "old": "            if class > 1 || id > 3 {\n                return Err(corrupt(format!(\n                    \"Huffman table class",
+  "new": "            if class > 2 || id > 3 {\n                return Err(corrupt(format!(\n                    \"Huffman table class"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table number of 4 is accepted",
+  "old": "            if class > 1 || id > 3 {\n                return Err(corrupt(format!(\n                    \"Huffman table class",
+  "new": "            if class > 1 || id > 4 {\n                return Err(corrupt(format!(\n                    \"Huffman table class"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table number of 3 is refused",
+  "old": "            if class > 1 || id > 3 {\n                return Err(corrupt(format!(\n                    \"Huffman table class",
+  "new": "            if class > 1 || id >= 3 {\n                return Err(corrupt(format!(\n                    \"Huffman table class"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table of 256 symbols is refused",
+  "old": "            if total > 256 || rest.len() < 17 + total {",
+  "new": "            if total >= 256 || rest.len() < 17 + total {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table of 257 symbols is accepted",
+  "old": "            if total > 256 || rest.len() < 17 + total {",
+  "new": "            if total > 257 || rest.len() < 17 + total {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table whose symbols fill its segment is refused",
+  "old": "            if total > 256 || rest.len() < 17 + total {",
+  "new": "            if total > 256 || rest.len() <= 17 + total {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table's symbols may run past its segment",
+  "old": "            if total > 256 || rest.len() < 17 + total {",
+  "new": "            if total > 256 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DC and AC tables are swapped",
+  "old": "            if class == 0 {\n                self.dc_tables[id] = Some(table);\n            } else {\n                self.ac_tables[id] = Some(table);",
+  "new": "            if class == 1 {\n                self.dc_tables[id] = Some(table);\n            } else {\n                self.ac_tables[id] = Some(table);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: only the first table of a segment is read",
+  "old": "            rest = &rest[17 + total..];",
+  "new": "            rest = &[];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the next table starts inside the symbols",
+  "old": "            rest = &rest[17 + total..];",
+  "new": "            rest = &rest[17..];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the symbols are read from the counts",
+  "old": "symbols[..total].copy_from_slice(&rest[17..17 + total]);",
+  "new": "symbols[..total].copy_from_slice(&rest[16..16 + total]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the counts are read from the class byte",
+  "old": "counts[1..].copy_from_slice(&rest[1..17]);",
+  "new": "counts[1..].copy_from_slice(&rest[0..16]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table precision of 2 is accepted",
+  "old": "            if precision > 1 || id > 3 {",
+  "new": "            if precision > 2 || id > 3 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a quantisation table number of 4 is accepted",
+  "old": "            if precision > 1 || id > 3 {",
+  "new": "            if precision > 1 || id > 4 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a quantisation table number of 3 is refused",
+  "old": "            if precision > 1 || id > 3 {",
+  "new": "            if precision > 1 || id >= 3 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table that fills its segment is refused",
+  "old": "            if tail.len() < 64 * width {",
+  "new": "            if tail.len() <= 64 * width {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a quantisation table may run past its segment",
+  "old": "            if tail.len() < 64 * width {\n                return Err(corrupt(\"a quantisation table cut short\"));\n            }\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a 16-bit table is read as 8-bit",
+  "old": "let width = 1 + usize::from(precision);",
+  "new": "let width = 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an 8-bit table is read as 16-bit",
+  "old": "let width = 1 + usize::from(precision);",
+  "new": "let width = 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the table is stored in zigzag order",
+  "old": "table[NATURAL[zigzag]] = if width == 1 {",
+  "new": "table[zigzag] = if width == 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: 16-bit entries are little-endian",
+  "old": "u16::from_be_bytes([entry[0], entry[1]])",
+  "new": "u16::from_be_bytes([entry[1], entry[0]])"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: only the first table of a segment is read (DQT)",
+  "old": "            rest = &tail[64 * width..];",
+  "new": "            rest = &[];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the next quantisation table starts inside the first",
+  "old": "            rest = &tail[64 * width..];",
+  "new": "            rest = &tail[64..];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: quantisation table ids are shifted",
+  "old": "self.quant[id] = Some(table);",
+  "new": "self.quant[(id + 1) & 3] = Some(table);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the precision is the low nibble",
+  "old": "let (precision, id) = (head >> 4, usize::from(head & 15));",
+  "new": "let (precision, id) = (head & 15, usize::from(head >> 4));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a restart interval segment may be longer",
+  "old": "let [a, b] = p else {",
+  "new": "let [a, b, ..] = p else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the restart interval is little-endian",
+  "old": "u32::from(u16::from_be_bytes([*a, *b]))",
+  "new": "u32::from(u16::from_be_bytes([*b, *a]))"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: exactly 14 bytes are refused",
+  "old": "0xE0 if p.len() >= 14 && p.starts_with(b\"JFIF\\0\") => {",
+  "new": "0xE0 if p.len() > 14 && p.starts_with(b\"JFIF\\0\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: 13 bytes are enough",
+  "old": "0xE0 if p.len() >= 14 && p.starts_with(b\"JFIF\\0\") => {",
+  "new": "0xE0 if p.len() >= 13 && p.starts_with(b\"JFIF\\0\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the name is not checked",
+  "old": "0xE0 if p.len() >= 14 && p.starts_with(b\"JFIF\\0\") => {",
+  "new": "0xE0 if p.len() >= 14 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: a marker after the first scan counts",
+  "old": "                if self.scans == 0 && self.jfif.is_none() {",
+  "new": "                if self.jfif.is_none() {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the last marker wins",
+  "old": "                if self.scans == 0 && self.jfif.is_none() {",
+  "new": "                if self.scans == 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the unit is read from the wrong byte",
+  "old": "let units = p[7];",
+  "new": "let units = p[6];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the horizontal density is read from the wrong bytes",
+  "old": "let x = f64::from(u16::from_be_bytes([p[8], p[9]]));",
+  "new": "let x = f64::from(u16::from_be_bytes([p[9], p[10]]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the vertical density is read from the wrong bytes",
+  "old": "let y = f64::from(u16::from_be_bytes([p[10], p[11]]));",
+  "new": "let y = f64::from(u16::from_be_bytes([p[11], p[12]]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: dots per inch and per centimetre swapped",
+  "old": "                        1 => Density::from_dpi(x, y),\n                        2 => Density::from_pixels_per_cm(x, y),",
+  "new": "                        2 => Density::from_dpi(x, y),\n                        1 => Density::from_pixels_per_cm(x, y),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the densities are swapped",
+  "old": "                        1 => Density::from_dpi(x, y),",
+  "new": "                        1 => Density::from_dpi(y, x),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: the densities per centimetre are swapped",
+  "old": "                        2 => Density::from_pixels_per_cm(x, y),",
+  "new": "                        2 => Density::from_pixels_per_cm(y, x),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF: any unit is a density",
+  "old": "                        _ => None,\n                    };\n                    self.jfif",
+  "new": "                        _ => Density::from_dpi(x, y),\n                    };\n                    self.jfif"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: the signature is not checked",
+  "old": "0xE1 if p.starts_with(b\"Exif\\0\\0\") => {",
+  "new": "0xE1 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: the signature is a prefix",
+  "old": "0xE1 if p.starts_with(b\"Exif\\0\\0\") => {",
+  "new": "0xE1 if p.starts_with(b\"Exif\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: the last block wins",
+  "old": "                if self.exif.is_none() {\n                    match exif::parse",
+  "new": "                if true {\n                    match exif::parse"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: the data starts a byte early",
+  "old": "match exif::parse(&p[6..]) {",
+  "new": "match exif::parse(&p[5..]) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: the data starts a byte late",
+  "old": "match exif::parse(&p[6..]) {",
+  "new": "match exif::parse(&p[7..]) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: an invalid orientation is not reported",
+  "old": "                            if found.orientation_invalid {",
+  "new": "                            if !found.orientation_invalid {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF: an unreadable block is not reported",
+  "old": "Err(reason) => self.warn(\"exif.unreadable\", reason),",
+  "new": "Err(_) => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: 14 bytes are refused",
+  "old": "0xE2 if p.len() >= 14 && p.starts_with(b\"ICC_PROFILE\\0\") => {",
+  "new": "0xE2 if p.len() > 14 && p.starts_with(b\"ICC_PROFILE\\0\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: 13 bytes are enough",
+  "old": "0xE2 if p.len() >= 14 && p.starts_with(b\"ICC_PROFILE\\0\") => {",
+  "new": "0xE2 if p.len() >= 13 && p.starts_with(b\"ICC_PROFILE\\0\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the name is not checked",
+  "old": "0xE2 if p.len() >= 14 && p.starts_with(b\"ICC_PROFILE\\0\") => {",
+  "new": "0xE2 if p.len() >= 14 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a profile of exactly the cap is dropped",
+  "old": "if self.icc_bytes + p.len() - 14 > MAX_ICC_BYTES {",
+  "new": "if self.icc_bytes + p.len() - 14 >= MAX_ICC_BYTES {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the cap is not enforced",
+  "old": "if self.icc_bytes + p.len() - 14 > MAX_ICC_BYTES {",
+  "new": "if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the cap ignores the chunk being added",
+  "old": "if self.icc_bytes + p.len() - 14 > MAX_ICC_BYTES {",
+  "new": "if self.icc_bytes > MAX_ICC_BYTES {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the cap counts the header",
+  "old": "if self.icc_bytes + p.len() - 14 > MAX_ICC_BYTES {",
+  "new": "if self.icc_bytes + p.len() > MAX_ICC_BYTES {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the bytes are not totalled",
+  "old": "                    self.icc_bytes += p.len() - 14;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the sequence numbers are swapped",
+  "old": "self.icc.push((p[12], p[13], &p[14..]));",
+  "new": "self.icc.push((p[13], p[12], &p[14..]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the data starts a byte early",
+  "old": "self.icc.push((p[12], p[13], &p[14..]));",
+  "new": "self.icc.push((p[12], p[13], &p[13..]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe: 12 bytes are refused",
+  "old": "0xEE if self.scans == 0 && p.len() >= 12 && p.starts_with(b\"Adobe\") => {",
+  "new": "0xEE if self.scans == 0 && p.len() > 12 && p.starts_with(b\"Adobe\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe: the name is not checked",
+  "old": "0xEE if self.scans == 0 && p.len() >= 12 && p.starts_with(b\"Adobe\") => {",
+  "new": "0xEE if self.scans == 0 && p.len() >= 12 => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe: a marker after the first scan counts",
+  "old": "0xEE if self.scans == 0 && p.len() >= 12 && p.starts_with(b\"Adobe\") => {",
+  "new": "0xEE if p.len() >= 12 && p.starts_with(b\"Adobe\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe: the transform is read from the wrong byte",
+  "old": "self.adobe = Some(p[11]);",
+  "new": "self.adobe = Some(p[10]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe: a short marker is read",
+  "old": "0xEE if self.scans == 0 && p.len() >= 12 && p.starts_with(b\"Adobe\") => {",
+  "new": "0xEE if self.scans == 0 && p.len() >= 11 && p.starts_with(b\"Adobe\") => {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan header of 0 components is accepted",
+  "old": "if !(1..=4).contains(&count) || p.len() != 4 + 2 * count {",
+  "new": "if !(0..=4).contains(&count) || p.len() != 4 + 2 * count {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan header of 4 components is refused",
+  "old": "if !(1..=4).contains(&count) || p.len() != 4 + 2 * count {",
+  "new": "if !(1..=3).contains(&count) || p.len() != 4 + 2 * count {",
+  "equivalent": "T.81 allows four components in a scan; a frame this decoder reads has at most three, so the scan is refused with the same code a few lines on (CMYK, in R6, makes the four count)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan header may be longer",
+  "old": "if !(1..=4).contains(&count) || p.len() != 4 + 2 * count {",
+  "new": "if !(1..=4).contains(&count) || p.len() < 4 + 2 * count {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan header may be shorter",
+  "old": "if !(1..=4).contains(&count) || p.len() != 4 + 2 * count {",
+  "new": "if !(1..=4).contains(&count) || p.len() > 4 + 2 * count {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan may name an unknown component",
+  "old": "            let Some(index) = frame.comps.iter().position(|c| c.id == pair[0]) else {",
+  "new": "            let Some(index) = frame.comps.iter().position(|c| c.id == pair[0]).or(Some(0)) else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan may name a component twice",
+  "old": "            if comps.contains(&index) {",
+  "new": "            if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the table selectors are swapped",
+  "old": "            dc_selector.push(usize::from(pair[1] >> 4));\n            ac_selector.push(usize::from(pair[1] & 15));",
+  "new": "            dc_selector.push(usize::from(pair[1] & 15));\n            ac_selector.push(usize::from(pair[1] >> 4));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the DC selector is the AC selector",
+  "old": "            dc_selector.push(usize::from(pair[1] >> 4));",
+  "new": "            dc_selector.push(usize::from(pair[1] & 15));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the AC selector is the DC selector",
+  "old": "            ac_selector.push(usize::from(pair[1] & 15));",
+  "new": "            ac_selector.push(usize::from(pair[1] >> 4));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the start of the spectrum is read from the wrong byte",
+  "old": "let (mut ss, mut se) = (usize::from(tail[0]), usize::from(tail[1]));",
+  "new": "let (mut ss, mut se) = (usize::from(tail[1]), usize::from(tail[0]));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the approximation bits are swapped",
+  "old": "let (mut ah, mut al) = (u32::from(tail[2] >> 4), u32::from(tail[2] & 15));",
+  "new": "let (mut ah, mut al) = (u32::from(tail[2] & 15), u32::from(tail[2] >> 4));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC scan may have an end above 0",
+  "old": "                se != 0\n            } else {",
+  "new": "                se > 63\n            } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC scan may have an end of 1",
+  "old": "                se != 0\n            } else {",
+  "new": "                se > 1\n            } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC band of one coefficient is refused",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "ss >= se || se > 63 || count != 1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC band may start past its end",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "se > 63 || count != 1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC band may end at 64",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "ss > se || se > 64 || count != 1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC band may not end at 63",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "ss > se || se >= 63 || count != 1"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC scan may hold several components",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "ss > se || se > 63"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC scan may hold no more than two components",
+  "old": "ss > se || se > 63 || count != 1",
+  "new": "ss > se || se > 63 || count > 2"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the previous approximation may be anything",
+  "old": "|| (ah != 0 && al != ah - 1)\n                || al > 13;",
+  "new": "|| al > 13;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the previous approximation may be the same",
+  "old": "|| (ah != 0 && al != ah - 1)",
+  "new": "|| (ah != 0 && al != ah)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the previous approximation may be two above",
+  "old": "|| (ah != 0 && al != ah - 1)",
+  "new": "|| (ah != 0 && al + 1 != ah && al + 2 != ah)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a first scan may have a previous approximation",
+  "old": "|| (ah != 0 && al != ah - 1)",
+  "new": "|| (ah == 0 && al != ah)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the successive approximation may reach 14",
+  "old": "                || al > 13;",
+  "new": "                || al > 14;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the successive approximation may not reach 13",
+  "old": "                || al > 13;",
+  "new": "                || al >= 13;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the successive approximation may reach 15",
+  "old": "                || al > 13;",
+  "new": "                || al > 15;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a progressive scan is judged as sequential",
+  "old": "        if frame.progressive {\n            let bad",
+  "new": "        if !frame.progressive {\n            let bad"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: sequential scan parameters are not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: sequential scan parameters are always reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if true {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan with a different start is not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if (se, ah, al) != (63, 0, 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan with a different end is not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if (ss, ah, al) != (0, 0, 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan with approximation bits is not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if (ss, se) != (0, 63) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan with a high approximation bit is not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if (ss, se, al) != (0, 63, 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan with a low approximation bit is not reported",
+  "old": "            if (ss, se, ah, al) != (0, 63, 0, 0) {",
+  "new": "            if (ss, se, ah) != (0, 63, 0) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan keeps its parameters",
+  "old": "            (ss, se, ah, al) = (0, 63, 0, 0);\n        }\n        Ok(ScanHeader {",
+  "new": "        }\n        Ok(ScanHeader {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a table that was not defined is replaced by the first",
+  "old": "match tables.get(selector).and_then(Option::as_ref) {",
+  "new": "match tables\n            .get(selector)\n            .and_then(Option::as_ref)\n            .or(tables.first().and_then(Option::as_ref))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: DC and AC tables are mixed up when a scan is built",
+  "old": "        let tables = if dc { &self.dc_tables } else { &self.ac_tables };",
+  "new": "        let tables = if dc { &self.ac_tables } else { &self.dc_tables };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan count is not kept",
+  "old": "        self.scans += 1;\n        if self.scans > MAX_SCANS {",
+  "new": "        if self.scans > MAX_SCANS {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan limit is one early",
+  "old": "        if self.scans > MAX_SCANS {",
+  "new": "        if self.scans >= MAX_SCANS {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan limit is one late",
+  "old": "        if self.scans > MAX_SCANS {",
+  "new": "        if self.scans > MAX_SCANS + 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan limit is a corrupt file",
+  "old": "                codes::LIMIT_STRUCTURE,\n                ErrorKind::ResourceLimit,\n                format!(\"jpeg: more than {MAX_SCANS} scans\"),",
+  "new": "                codes::CORRUPT,\n                ErrorKind::ResourceLimit,\n                format!(\"jpeg: more than {MAX_SCANS} scans\"),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a single component is interleaved",
+  "old": "        let interleaved = header.comps.len() > 1;",
+  "new": "        let interleaved = header.comps.len() >= 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: several components are not interleaved",
+  "old": "        let interleaved = header.comps.len() > 1;",
+  "new": "        let interleaved = header.comps.len() > 3;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a single component scan runs over the frame's MCUs",
+  "old": "            (c.blocks_w, c.blocks_h)\n        };",
+  "new": "            (frame.mcus_x, frame.mcus_y)\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a single component scan runs over its blocks, rows and columns swapped",
+  "old": "            (c.blocks_w, c.blocks_h)\n        };",
+  "new": "            (c.blocks_h, c.blocks_w)\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an interleaved scan runs over the wrong MCUs",
+  "old": "            (frame.mcus_x, frame.mcus_y)\n        } else {",
+  "new": "            (frame.mcus_y, frame.mcus_x)\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks of a non-interleaved component are its sampling",
+  "old": "let (h, v) = if interleaved { (c.h, c.v) } else { (1, 1) };",
+  "new": "let (h, v) = (c.h, c.v);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks of an interleaved component are single",
+  "old": "let (h, v) = if interleaved { (c.h, c.v) } else { (1, 1) };",
+  "new": "let (h, v) = (1, 1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks of an interleaved component are the wrong way round",
+  "old": "let (h, v) = if interleaved { (c.h, c.v) } else { (1, 1) };",
+  "new": "let (h, v) = if interleaved { (c.v, c.h) } else { (1, 1) };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks in an MCU are not summed",
+  "old": "            blocks_in_mcu += h * v;",
+  "new": "            blocks_in_mcu = h * v;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks in an MCU are counted by component",
+  "old": "            blocks_in_mcu += h * v;",
+  "new": "            blocks_in_mcu += 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an MCU of 10 blocks is refused",
+  "old": "        if blocks_in_mcu > MAX_BLOCKS_IN_MCU {",
+  "new": "        if blocks_in_mcu >= MAX_BLOCKS_IN_MCU {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an MCU of 11 blocks is accepted",
+  "old": "        if blocks_in_mcu > MAX_BLOCKS_IN_MCU {",
+  "new": "        if blocks_in_mcu > MAX_BLOCKS_IN_MCU + 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an MCU of too many blocks is a truncation",
+  "old": "            return Err(corrupt(format!(\n                \"a scan with {blocks_in_mcu} blocks in its MCU",
+  "new": "            return Err(truncated(format!(\n                \"a scan with {blocks_in_mcu} blocks in its MCU"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the blocks of a scan are counted over the wrong MCUs",
+  "old": "let blocks = u64::from(mcus_x) * u64::from(mcus_y) * u64::from(blocks_in_mcu);",
+  "new": "let blocks = u64::from(mcus_x) * u64::from(mcus_y);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential block needs a bit",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            1\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential block needs three bits",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            3\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a progressive DC block needs two bits",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0) * 2\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a progressive DC block needs nothing",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            0\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a progressive AC block needs a bit",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            1\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the progressive kind is taken for the sequential",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if !frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC band is taken for an AC band",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            u64::from(header.ss != 0)\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the DC band is any band that starts low",
+  "old": "        let least_bits = if frame.progressive {\n            u64::from(header.ss == 0)\n        } else {\n            2\n        };",
+  "new": "        let least_bits = if frame.progressive {\n            u64::from(header.ss <= 1)\n        } else {\n            2\n        };"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan that is exactly the least is refused",
+  "old": "        if blocks * least_bits > available_bits {",
+  "new": "        if blocks * least_bits >= available_bits {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a scan that is a bit over the least is accepted",
+  "old": "        if blocks * least_bits > available_bits {",
+  "new": "        if blocks * least_bits > available_bits + 8 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plausibility check is not made",
+  "old": "        if blocks * least_bits > available_bits {",
+  "new": "        if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plausibility check counts from the start of the file",
+  "old": "let available_bits = (self.data.len().saturating_sub(start) as u64) * 8;",
+  "new": "let available_bits = (self.data.len() as u64) * 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plausibility check counts bytes",
+  "old": "let available_bits = (self.data.len().saturating_sub(start) as u64) * 8;",
+  "new": "let available_bits = self.data.len().saturating_sub(start) as u64;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plausibility failure is corrupt",
+  "old": "        if blocks * least_bits > available_bits {\n            return Err(truncated(format!(",
+  "new": "        if blocks * least_bits > available_bits {\n            return Err(corrupt(format!("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan needs no DC table",
+  "old": "        let (dc, ac) = if !frame.progressive {\n            (true, true)",
+  "new": "        let (dc, ac) = if !frame.progressive {\n            (false, true)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential scan needs no AC table",
+  "old": "        let (dc, ac) = if !frame.progressive {\n            (true, true)",
+  "new": "        let (dc, ac) = if !frame.progressive {\n            (true, false)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC first scan needs an AC table",
+  "old": "            (header.ah == 0, false)\n        } else {",
+  "new": "            (header.ah == 0, true)\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC refinement needs a DC table",
+  "old": "            (header.ah == 0, false)\n        } else {",
+  "new": "            (true, false)\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a DC first scan needs no table",
+  "old": "            (header.ah == 0, false)\n        } else {",
+  "new": "            (false, false)\n        } else {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC scan needs a DC table",
+  "old": "            (false, true)\n        };\n        for (k, sc)",
+  "new": "            (true, true)\n        };\n        for (k, sc)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an AC scan needs no AC table",
+  "old": "            (false, true)\n        };\n        for (k, sc)",
+  "new": "            (false, false)\n        };\n        for (k, sc)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the DC table is the one the AC selector names",
+  "old": "                sc.dc = Some(self.build_table(true, header.dc_selector[k])?);",
+  "new": "                sc.dc = Some(self.build_table(true, header.ac_selector[k])?);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the AC table is the one the DC selector names",
+  "old": "                sc.ac = Some(self.build_table(false, header.ac_selector[k])?);",
+  "new": "                sc.ac = Some(self.build_table(false, header.dc_selector[k])?);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the quantisation table is latched at every scan",
+  "old": "            if self.latched[index].is_none() {\n                let selector",
+  "new": "            if true {\n                let selector"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the quantisation table is never latched",
+  "old": "                    Some(table) => self.latched[index] = Some(table),",
+  "new": "                    Some(_) => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the quantisation table of the first component is latched for all",
+  "old": "                let selector = frame.comps[index].table;\n                match self.quant[selector] {",
+  "new": "                let selector = frame.comps[0].table;\n                match self.quant[selector] {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a missing quantisation table is accepted",
+  "old": "                    None => {\n                        return Err(corrupt(format!(\n                            \"a scan uses quantisation table {selector}, which was not defined\"\n                        )));\n                    }",
+  "new": "                    None => self.latched[index] = Some([1; 64]),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the progress is not noted",
+  "old": "        self.note_progress(&header);\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the buffers are not prepared before the scan",
+  "old": "        self.prepare_buffers(frame, header.comps.len(), budget)?;\n",
+  "new": "        if self.mode == Mode::Unset {\n            self.mode = Mode::Store;\n        }\n"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the entropy data starts one byte late",
+  "old": "let mut entropy = Entropy::new(self.data, start, self.restart_interval);",
+  "new": "let mut entropy = Entropy::new(self.data, start + 1, self.restart_interval);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the entropy data starts one byte early",
+  "old": "let mut entropy = Entropy::new(self.data, start, self.restart_interval);",
+  "new": "let mut entropy = Entropy::new(self.data, start - 1, self.restart_interval);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the restart interval is not used",
+  "old": "let mut entropy = Entropy::new(self.data, start, self.restart_interval);",
+  "new": "let mut entropy = Entropy::new(self.data, start, 0);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan's restart interval is not used",
+  "old": "            restart_interval: self.restart_interval,\n            ss: header.ss,",
+  "new": "            restart_interval: 0,\n            ss: header.ss,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan's start is not kept",
+  "old": "            ss: header.ss,\n            se: header.se,\n            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy",
+  "new": "            ss: 0,\n            se: header.se,\n            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan's end is not kept",
+  "old": "            se: header.se,\n            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy",
+  "new": "            se: 63,\n            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan's high approximation is not kept",
+  "old": "            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy",
+  "new": "            ah: 0,\n            al: header.al,\n        };\n        let mut entropy"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the scan's low approximation is not kept",
+  "old": "            ah: header.ah,\n            al: header.al,\n        };\n        let mut entropy",
+  "new": "            ah: header.ah,\n            al: 0,\n        };\n        let mut entropy"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a direct scan is decoded into the coefficient store",
+  "old": "                scan::sequential_to_planes(&scan, &mut entropy, budget, &mut self.planes, &quant)?;",
+  "new": "                let _ = quant;\n                scan::sequential_to_coefficients(&scan, &mut entropy, budget, &mut self.store)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a default quantisation table of 2",
+  "old": "self.latched.iter().map(|q| q.unwrap_or([1; 64])).collect();",
+  "new": "self.latched.iter().map(|q| q.unwrap_or([2; 64])).collect();",
+  "equivalent": "every component of a direct scan has been latched by the loop above, so the default is never used"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential store scan is read as progressive",
+  "old": "                scan::sequential_to_coefficients(&scan, &mut entropy, budget, &mut self.store)?;",
+  "new": "                scan::progressive(&scan, &mut entropy, budget, &mut self.store)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the leftover bytes of the entropy data are not added up",
+  "old": "        if entropy.extraneous > 0 {\n            self.extraneous += entropy.extraneous;\n        }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the leftover bytes of the entropy data are doubled",
+  "old": "            self.extraneous += entropy.extraneous;",
+  "new": "            self.extraneous += entropy.extraneous * 2;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the end of the scan is not where the reader stopped",
+  "old": "        let end = entropy.end();",
+  "new": "        let end = entropy.end() + 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: a refinement of a coefficient never seen is not bogus",
+  "old": "            if header.ss > 0 && bits[0] < 0 {",
+  "new": "            if header.ss > 0 && bits[0] < -1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: an AC scan before the DC scan is not bogus",
+  "old": "            if header.ss > 0 && bits[0] < 0 {",
+  "new": "            if header.ss > 0 && false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: a DC scan before the DC scan is bogus",
+  "old": "            if header.ss > 0 && bits[0] < 0 {",
+  "new": "            if header.ss >= 0 && bits[0] < 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: a scan after the DC is bogus",
+  "old": "            if header.ss > 0 && bits[0] < 0 {",
+  "new": "            if header.ss > 0 && bits[0] <= 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: the previous bit is not compared",
+  "old": "                if header.ah as i32 != expected {",
+  "new": "                if false {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: the band stops one early",
+  "old": "            for bit in &mut bits[header.ss..=header.se] {",
+  "new": "            for bit in &mut bits[header.ss..header.se] {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: the band starts one late",
+  "old": "            for bit in &mut bits[header.ss..=header.se] {",
+  "new": "            for bit in &mut bits[(header.ss + 1)..=header.se] {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: an unseen coefficient is its own previous bit",
+  "old": "                let expected = i32::from((*bit).max(0));",
+  "new": "                let expected = i32::from(*bit);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: an unseen coefficient is expected at 1",
+  "old": "                let expected = i32::from((*bit).max(0));",
+  "new": "                let expected = i32::from((*bit).max(1));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: the new bit is not recorded",
+  "old": "                *bit = header.al as i8;",
+  "new": "                *bit = *bit;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: the new bit is the previous bit",
+  "old": "                *bit = header.al as i8;",
+  "new": "                *bit = header.ah as i8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: a matching previous bit is bogus",
+  "old": "                if header.ah as i32 != expected {",
+  "new": "                if header.ah as i32 == expected {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: progress: bogus is not reported",
+  "old": "        if bogus {\n            self.warn(",
+  "new": "        if false {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a second scan of a sequential image is accepted",
+  "old": "            Mode::Direct => {\n                return Err(corrupt(\n                    \"a second scan follows the only scan of a sequential image\",\n                ));\n            }\n            Mode::Store => return Ok(()),",
+  "new": "            Mode::Direct => return Ok(()),\n            Mode::Store => return Ok(()),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: buffers are made again for every scan",
+  "old": "            Mode::Store => return Ok(()),\n            Mode::Unset => {}",
+  "new": "            Mode::Store => {}\n            Mode::Unset => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a progressive image is decoded directly",
+  "old": "let direct = !frame.progressive && components_in_scan == frame.comps.len();",
+  "new": "let direct = components_in_scan == frame.comps.len();"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential image with several scans is decoded directly",
+  "old": "let direct = !frame.progressive && components_in_scan == frame.comps.len();",
+  "new": "let direct = !frame.progressive;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential image is stored",
+  "old": "let direct = !frame.progressive && components_in_scan == frame.comps.len();",
+  "new": "let direct = false;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a sequential image is decoded directly with one component in the scan",
+  "old": "let direct = !frame.progressive && components_in_scan == frame.comps.len();",
+  "new": "let direct = !frame.progressive && components_in_scan >= 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ratio is judged on the pixels",
+  "old": "        budget.produce(pixels * 3)?;",
+  "new": "        budget.produce(pixels)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ratio is not judged",
+  "old": "        budget.produce(pixels * 3)?;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ratio is judged on too much",
+  "old": "        budget.produce(pixels * 3)?;",
+  "new": "        budget.produce(pixels * 30)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a plane is a block short",
+  "old": "                let len = u64::from(c.blocks_w) * 8 * u64::from(c.blocks_h) * 8;",
+  "new": "                let len = u64::from(c.blocks_w) * 8 * u64::from(c.blocks_h) * 8 - 1;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a plane is sized from the width",
+  "old": "                let len = u64::from(c.blocks_w) * 8 * u64::from(c.blocks_h) * 8;",
+  "new": "                let len = u64::from(c.width) * u64::from(c.height);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are not reserved",
+  "old": "                budget.reserve(count as u64 * 128)?;\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are reserved for half",
+  "old": "                budget.reserve(count as u64 * 128)?;",
+  "new": "                budget.reserve(count as u64 * 64)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are reserved for double",
+  "old": "                budget.reserve(count as u64 * 128)?;",
+  "new": "                budget.reserve(count as u64 * 256)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficient blocks are not zeroed",
+  "old": "                blocks.resize(count, [0; 64]);",
+  "new": "                blocks.resize(count, [1; 64]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficient blocks are too few",
+  "old": "                blocks.resize(count, [0; 64]);",
+  "new": "                blocks.resize(count.saturating_sub(1), [0; 64]);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: one component is not grey",
+  "old": "        if frame.comps.len() == 1 {\n            return Space::Grey;",
+  "new": "        if frame.comps.len() == 3 {\n            return Space::Grey;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF does not decide the colours",
+  "old": "        if self.jfif.is_some() {\n            return Space::YCbCr;\n        }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF decides RGB",
+  "old": "        if self.jfif.is_some() {\n            return Space::YCbCr;",
+  "new": "        if self.jfif.is_some() {\n            return Space::Rgb;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe transform 0 is YCbCr",
+  "old": "                0 => Space::Rgb,",
+  "new": "                0 => Space::YCbCr,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe transform 1 is RGB",
+  "old": "                1 => Space::YCbCr,",
+  "new": "                1 => Space::Rgb,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe transform 2 is RGB",
+  "old": "                        format!(\"the Adobe marker has transform {other}; YCbCr is assumed\"),\n                    );\n                    Space::YCbCr",
+  "new": "                        format!(\"the Adobe marker has transform {other}; YCbCr is assumed\"),\n                    );\n                    Space::Rgb"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe transform 2 is not reported",
+  "old": "                    self.warn(\n                        \"jpeg.adobe-transform\",",
+  "new": "                    self.warn(\n                        \"jpeg.adobe-transform-unused\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: Adobe does not decide the colours",
+  "old": "        if let Some(transform) = self.adobe {",
+  "new": "        if let Some(transform) = self.adobe.filter(|_| false) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the identifiers R, G, B are not RGB",
+  "old": "if ids == *b\"RGB\" {",
+  "new": "if ids == *b\"BGR\" {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the identifiers 1, 2, 3 are not YCbCr",
+  "old": "        if ids == *b\"RGB\" {\n            Space::Rgb\n        } else {\n            Space::YCbCr\n        }",
+  "new": "        if ids == *b\"RGB\" {\n            Space::Rgb\n        } else if ids == [1, 2, 3] {\n            Space::YCbCr\n        } else {\n            Space::Rgb\n        }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the identifiers are read from the last components",
+  "old": "        let ids = [frame.comps[0].id, frame.comps[1].id, frame.comps[2].id];",
+  "new": "        let ids = [frame.comps[2].id, frame.comps[1].id, frame.comps[0].id];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a profile over the cap is kept",
+  "old": "        if self.icc_overflow {\n            self.warn(",
+  "new": "        if false {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a profile over the cap is not reported",
+  "old": "                \"jpeg.icc-dropped\",\n                format!(\"the ICC profile is larger than",
+  "new": "                \"jpeg.icc-dropped-unused\",\n                format!(\"the ICC profile is larger than"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the count is the sequence number",
+  "old": "        let count = usize::from(self.icc.first()?.1);",
+  "new": "        let count = usize::from(self.icc.first()?.0);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: sequence numbers start at 0",
+  "old": "            let slot = usize::from(number)\n                .checked_sub(1)\n                .and_then(|i| parts.get_mut(i));",
+  "new": "            let slot = parts.get_mut(usize::from(number));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a repeated chunk is accepted",
+  "old": "                Some(slot) if slot.is_none() && usize::from(of) == count => *slot = Some(data),",
+  "new": "                Some(slot) if usize::from(of) == count => *slot = Some(data),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a chunk with another count is accepted",
+  "old": "                Some(slot) if slot.is_none() && usize::from(of) == count => *slot = Some(data),",
+  "new": "                Some(slot) if slot.is_none() => *slot = Some(data),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a chunk out of range is accepted",
+  "old": "                _ => whole = false,",
+  "new": "                _ => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a chunk that is refused is not noted",
+  "old": "                _ => whole = false,",
+  "new": "                _ => whole = true,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a gap is accepted",
+  "old": "        if !whole || parts.iter().any(Option::is_none) {",
+  "new": "        if !whole {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a profile that is not whole is accepted",
+  "old": "        if !whole || parts.iter().any(Option::is_none) {",
+  "new": "        if parts.iter().any(Option::is_none) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: an inconsistent profile is not reported",
+  "old": "                \"jpeg.icc-dropped\",\n                \"the chunks of the ICC profile are missing, repeated or inconsistent\",",
+  "new": "                \"jpeg.icc-dropped-unused\",\n                \"the chunks of the ICC profile are missing, repeated or inconsistent\","
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: the chunks are joined in file order",
+  "old": "        let profile: Vec<u8> = parts.into_iter().flatten().flatten().copied().collect();",
+  "new": "        let profile: Vec<u8> = self.icc.iter().flat_map(|c| c.2.iter().copied()).collect();"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: an empty profile is returned",
+  "old": "        (!profile.is_empty()).then_some(profile)",
+  "new": "        Some(profile)"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: ICC: a profile of one chunk is dropped",
+  "old": "        let count = usize::from(self.icc.first()?.1);",
+  "new": "        let count = usize::from(self.icc.first()?.1).saturating_sub(usize::from(self.icc.len() == 1));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: stray markers are not reported",
+  "old": "        if self.stray_markers > 0 {\n            self.warn(",
+  "new": "        if false {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: one stray marker is not reported",
+  "old": "        if self.stray_markers > 0 {",
+  "new": "        if self.stray_markers > 1 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: stray markers are always reported",
+  "old": "        if self.stray_markers > 0 {",
+  "new": "        if self.stray_markers >= 0 {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: extraneous bytes are not reported",
+  "old": "        if self.extraneous > 0 {\n            self.warn(",
+  "new": "        if false {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: one extraneous byte is not reported",
+  "old": "        if self.extraneous > 0 {\n            self.warn(",
+  "new": "        if self.extraneous > 1 {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: extraneous bytes are always reported",
+  "old": "        if self.extraneous > 0 {\n            self.warn(",
+  "new": "        if self.extraneous >= 0 {\n            self.warn("
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a complete progression is reported incomplete",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0 || true))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: an unseen coefficient is not an incomplete progression",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b > 0))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a coefficient short of its last bit is not an incomplete progression",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b < 0))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: only the first component is checked for progression",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .take(1)\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: only the first coefficient is checked for progression",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().take(1).any(|&b| b != 0))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the last coefficient is not checked for progression",
+  "old": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().any(|&b| b != 0))\n        {",
+  "new": "        if self\n            .coef_bits\n            .iter()\n            .any(|bits| bits.iter().take(63).any(|&b| b != 0))\n        {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the stored coefficients are not transformed",
+  "old": "        if self.mode == Mode::Store {\n            self.planes_from_coefficients(&frame, budget)?;\n        }",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the stride is the width",
+  "old": "                stride: c.blocks_w as usize * 8,",
+  "new": "                stride: c.width as usize,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the source width is the block width",
+  "old": "                width: c.width as usize,",
+  "new": "                width: c.blocks_w as usize * 8,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the source height is the block height",
+  "old": "                height: c.height as usize,",
+  "new": "                height: c.blocks_h as usize * 8,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the pixel buffer is a channel short",
+  "old": "let mut samples = budget.alloc(width * height * space.channels())?;",
+  "new": "let mut samples = budget.alloc(width * height)?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a grey image is RGB",
+  "old": "        let pixels = if space == Space::Grey {",
+  "new": "        let pixels = if space != Space::Grey {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: JFIF density without units falls back on EXIF",
+  "old": "            .and_then(|j| j.density)\n            .or_else(|| self.exif.as_ref().and_then(|e| e.density));",
+  "new": "            .and_then(|j| j.density);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF density is preferred",
+  "old": "        let density = self\n            .jfif\n            .and_then(|j| j.density)\n            .or_else(|| self.exif.as_ref().and_then(|e| e.density));",
+  "new": "        let density = self\n            .exif\n            .as_ref()\n            .and_then(|e| e.density)\n            .or_else(|| self.jfif.and_then(|j| j.density));"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: EXIF density is ignored",
+  "old": "            .or_else(|| self.exif.as_ref().and_then(|e| e.density));",
+  "new": "            .or(None);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the orientation is not read",
+  "old": "            .and_then(|e| e.orientation)\n            .unwrap_or(Orientation::Normal);",
+  "new": "            .and_then(|_| None)\n            .unwrap_or(Orientation::Normal);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the ICC profile is not returned",
+  "old": "        let icc = self.icc_profile();",
+  "new": "        let icc = None;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the frame number is 1",
+  "old": "            frame: 0,\n            frames: 1,\n            warnings: self.warnings,",
+  "new": "            frame: 1,\n            frames: 1,\n            warnings: self.warnings,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the frame count is 2",
+  "old": "            frame: 0,\n            frames: 1,\n            warnings: self.warnings,",
+  "new": "            frame: 0,\n            frames: 2,\n            warnings: self.warnings,"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the warnings are not returned",
+  "old": "            frames: 1,\n            warnings: self.warnings,\n        })",
+  "new": "            frames: 1,\n            warnings: Vec::new(),\n        })"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plane stride is the width",
+  "old": "            let stride = c.blocks_w as usize * 8;\n            let len = stride * c.blocks_h as usize * 8;",
+  "new": "            let stride = c.width as usize;\n            let len = stride * c.blocks_h as usize * 8;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plane is a row short",
+  "old": "            let len = stride * c.blocks_h as usize * 8;",
+  "new": "            let len = stride * (c.blocks_h as usize * 8 - 1);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the deadline is not checked between block rows",
+  "old": "                    for by in 0..c.blocks_h as usize {\n                        budget.tick()?;",
+  "new": "                    for by in 0..c.blocks_h as usize {",
+  "equivalent": "the deadline is only observable with a clock; every other test runs without one"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the last row of blocks is not transformed",
+  "old": "                    for by in 0..c.blocks_h as usize {\n                        budget.tick()?;",
+  "new": "                    for by in 0..(c.blocks_h as usize).saturating_sub(1) {\n                        budget.tick()?;"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the last column of blocks is not transformed",
+  "old": "                        for bx in 0..c.blocks_w as usize {",
+  "new": "                        for bx in 0..(c.blocks_w as usize).saturating_sub(1) {"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the block is taken from the wrong place",
+  "old": "let block = &blocks[by * c.blocks_w as usize + bx];",
+  "new": "let block = &blocks[bx * c.blocks_h as usize + by];"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the block is put in the wrong place",
+  "old": "&mut plane[by * 8 * stride + bx * 8..],",
+  "new": "&mut plane[by * 8 * stride + bx * 4..],"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the block is put in the wrong row",
+  "old": "&mut plane[by * 8 * stride + bx * 8..],",
+  "new": "&mut plane[by * 4 * stride + bx * 8..],"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are not released",
+  "old": "                    budget.release(blocks.len() as u64 * 128);\n",
+  "new": ""
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are released for half",
+  "old": "budget.release(blocks.len() as u64 * 128);",
+  "new": "budget.release(blocks.len() as u64 * 64);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the coefficients are released for double",
+  "old": "budget.release(blocks.len() as u64 * 128);",
+  "new": "budget.release(blocks.len() as u64 * 256);"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a component that no scan carried is black",
+  "old": "                None => plane.fill(128),",
+  "new": "                None => plane.fill(0),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a component that no scan carried is left black or white",
+  "old": "                None => plane.fill(128),",
+  "new": "                None => plane.fill(255),"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: a component that no scan carried is not filled",
+  "old": "                None => plane.fill(128),",
+  "new": "                None => {}"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plural is always used",
+  "old": "format!(\"{n} {noun}{}\", if n == 1 { \"\" } else { \"s\" })",
+  "new": "format!(\"{n} {noun}{}\", \"s\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the plural is never used",
+  "old": "format!(\"{n} {noun}{}\", if n == 1 { \"\" } else { \"s\" })",
+  "new": "format!(\"{n} {noun}{}\", \"\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: two is singular",
+  "old": "if n == 1 { \"\" } else { \"s\" }",
+  "new": "if n <= 2 { \"\" } else { \"s\" }"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the count is left out",
+  "old": "format!(\"{n} {noun}{}\", if n == 1 { \"\" } else { \"s\" })",
+  "new": "format!(\"{noun}{}\", if n == 1 { \"\" } else { \"s\" })"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the trailing bytes are not counted",
+  "old": "                        counted(extra as u64, \"byte\")",
+  "new": "                        counted(1, \"byte\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the stray markers are not counted",
+  "old": "                    counted(self.stray_markers, \"restart or TEM marker\")",
+  "new": "                    counted(1, \"restart or TEM marker\")"
+ },
+ {
+  "file": "crates/wanjiru-codecs/src/jpeg/mod.rs",
+  "name": "M: the extraneous bytes are not counted",
+  "old": "                    counted(self.extraneous, \"byte\")",
+  "new": "                    counted(1, \"byte\")"
+ }
+]

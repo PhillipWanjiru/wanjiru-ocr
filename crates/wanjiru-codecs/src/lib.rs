@@ -21,6 +21,7 @@ pub mod checksum;
 pub mod decoded;
 pub mod exif;
 pub mod inflate;
+mod jpeg;
 pub mod limits;
 mod png;
 pub mod sniff;
@@ -47,6 +48,12 @@ pub fn decode_frame(bytes: &[u8], limits: &Limits, frame: u32) -> Result<Decoded
             }
             png::decode(bytes, &mut budget)
         }
+        Format::Jpeg => {
+            if frame != 0 {
+                return Err(no_such_frame(frame, 1));
+            }
+            jpeg::decode(bytes, &mut budget)
+        }
         other => Err(not_decodable(other)),
     }
 }
@@ -56,6 +63,7 @@ pub fn probe(bytes: &[u8], limits: &Limits) -> Result<Info> {
     let budget = Budget::new(limits, bytes.len());
     match sniff(bytes) {
         Format::Png => png::probe(bytes, &budget),
+        Format::Jpeg => jpeg::probe(bytes, &budget),
         other => Err(not_decodable(other)),
     }
 }

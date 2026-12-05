@@ -12,6 +12,15 @@ Becomes Accepted when the owner confirms it, and when the JPEG and TIFF decoders
 checks (Phase 2 exit check). This record was written a second time: the first was lost with the work
 described in the lab note of 2026-11-28.
 
+Evidence so far: DEFLATE and PNG passed their reference checks (lab notes of 2026-11-28 and 2026-11-29). JPEG
+passed its own on 2026-12-04: 442 files whose expected samples come from an independent encoder and a model of
+libjpeg-turbo, decoded sample for sample by this decoder and confirmed by Pillow, OpenCV and ImageMagick; 208 hostile
+files; damage sweeps; 86 of 87 real files from this machine decoded (85 identical to Pillow's samples, one a truncated
+progressive file that equals libjpeg's with block smoothing off, the CMYK one refused); and 737 planted faults caught
+by the tests or shown equivalent (`docs/lab/2026-12-04.md`). TIFF is next. An early look at the speed of the JPEG
+decoder (33 ms for a 3.87-megapixel 4:2:0 page, 1.6 to 2.0 times libjpeg-turbo's) is in the same note; the budget
+entry waits for the benchmark program.
+
 ## Context
 
 Phase 2 must turn every supported file into a page image, or into a typed error. That needs decoders for
