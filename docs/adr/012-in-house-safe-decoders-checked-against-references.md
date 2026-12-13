@@ -8,8 +8,8 @@
 | Supersedes | none |
 | Enforced by | `cargo xtask check` (crate dependency lists in `CONTRACT.md` must match `Cargo.toml`; `unsafe` only in the unsafe zones with `// SAFETY:` comments); the oracle corpora under `crates/wanjiru-codecs/tests/corpora` |
 
-Becomes Accepted when the owner confirms it, and when the JPEG and TIFF decoders have passed their reference
-checks (Phase 2 exit check). This record was written a second time: the first was lost with the work
+Becomes Accepted when the owner confirms it; the JPEG and TIFF decoders have passed their reference checks (the
+Phase 2 exit check asks for both). This record was written a second time: the first was lost with the work
 described in the lab note of 2026-11-28.
 
 Evidence so far: DEFLATE and PNG passed their reference checks (lab notes of 2026-11-28 and 2026-11-29). JPEG
@@ -17,9 +17,12 @@ passed its own on 2026-12-04: 442 files whose expected samples come from an inde
 libjpeg-turbo, decoded sample for sample by this decoder and confirmed by Pillow, OpenCV and ImageMagick; 208 hostile
 files; damage sweeps; 86 of 87 real files from this machine decoded (85 identical to Pillow's samples, one a truncated
 progressive file that equals libjpeg's with block smoothing off, the CMYK one refused); and 737 planted faults caught
-by the tests or shown equivalent (`docs/lab/2026-12-04.md`). TIFF is next. An early look at the speed of the JPEG
-decoder (33 ms for a 3.87-megapixel 4:2:0 page, 1.6 to 2.0 times libjpeg-turbo's) is in the same note; the budget
-entry waits for the benchmark program.
+by the tests or shown equivalent (`docs/lab/2026-12-04.md`). An early look at the speed of the JPEG decoder (33 ms
+for a 3.87-megapixel 4:2:0 page, 1.6 to 2.0 times libjpeg-turbo's) is in the same note; the budget entry waits for the
+benchmark program. TIFF passed its own on 2026-12-12: 699 files whose expected pixels come from an independent writer
+and a model of the format, decoded exactly and confirmed by libtiff (through Pillow and ImageMagick) and tifffile; 236
+files written by libtiff itself; 581 hostile TIFF files; damage sweeps; and 1,218 planted faults caught by the tests or
+shown equivalent (`docs/lab/2026-12-12.md`). The same note has an early look at its speed.
 
 ## Context
 
@@ -44,8 +47,8 @@ PNG, JPEG, TIFF and WebP, and a PDF reader. The blueprint left the choice open (
    need, and then only in a private module with a `// SAFETY:` comment (ADR-007).
 2. Every decoder is checked against the reference implementation of its format by a committed corpus whose
    expected values do not come from the decoder: zlib's verdicts for DEFLATE, ground-truth samples with
-   Pillow and ImageMagick as witnesses for PNG, libjpeg (through Pillow) for JPEG, libtiff (through tifffile)
-   for TIFF, Poppler or pdfium for PDF page images.
+   Pillow and ImageMagick as witnesses for PNG, libjpeg (through Pillow) for JPEG, libtiff (through Pillow,
+   ImageMagick and tifffile) for TIFF, Poppler or pdfium for PDF page images.
 3. Every decoder takes a `Limits` and meters itself with a `Budget`: the dimensions are checked before any
    allocation, every later allocation is reserved first, expansion is bounded, and the deadline is tested
    at least once per row or block.
@@ -63,8 +66,9 @@ PNG, JPEG, TIFF and WebP, and a PDF reader. The blueprint left the choice open (
   not a swap of library.
 - The oracle corpora double as the safety net for a later swap: if a vetted crate becomes acceptable, it
   must pass the same corpora to replace a decoder.
-- What was only assumed: that a safe-Rust PNG and JPEG decoder can meet the decode budget. The PNG decoder
-  has been measured (lab note, Phase 2); the others have not.
+- What was only assumed: that a safe-Rust PNG, JPEG and TIFF decoder can meet the decode budget. The PNG decoder
+  has been measured (lab note, Phase 2); JPEG and TIFF have had an early look (lab notes of 2026-12-04 and
+  2026-12-12); the budget entries wait for the benchmark program.
 
 ## Alternatives considered
 

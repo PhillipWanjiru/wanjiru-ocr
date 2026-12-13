@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use wanjiru_codecs::checksum::crc32;
-use wanjiru_codecs::{Limits, Pixels, decode, probe};
+use wanjiru_codecs::{Limits, Pixels, decode, decode_frame, probe};
 use wanjiru_types::{ErrorKind, codes};
 
 fn corpus(sub: &str) -> PathBuf {
@@ -35,6 +35,17 @@ fn profile(name: &str) -> Limits {
         "tight" => Limits {
             max_memory: 20_000,
             max_structure: 1000,
+            ..Limits::default()
+        },
+        // No limit on pixels (the ceiling of an image buffer still stands).
+        "unbounded" => Limits {
+            max_pixels: u64::MAX,
+            ..Limits::default()
+        },
+        // 40 bytes of output are free of the ratio rule, and nothing is allowed beyond them.
+        "free-40" => Limits {
+            ratio_free_bytes: 40,
+            max_ratio: 0,
             ..Limits::default()
         },
         other => panic!("unknown profile {other}"),
@@ -74,7 +85,7 @@ fn every_evil_file_gets_the_outcome_the_specification_demands() {
         wrong.len(),
         wrong.join("\n")
     );
-    assert!(count >= 200, "{count}");
+    assert!(count >= 700, "{count}");
 }
 
 #[test]
@@ -289,6 +300,31 @@ fn damaged_files_with_repaired_checksums_never_panic_or_hang() {
 }
 
 #[test]
+fn probe_refuses_compressed_data_with_no_byte_counts_as_decode_does() {
+    // The directory is checked as a whole before any strip is read, so the answer that probe gives, which
+    // reads nothing else, is the answer of decode. Raw data needs no counts: its size is in its rows.
+    for scheme in [
+        "lzw",
+        "packbits",
+        "deflate",
+        "ccitt-g4",
+        "ccitt-g3",
+        "ccitt-rle",
+        "jpeg",
+    ] {
+        let bytes = fs::read(corpus("evil").join(format!("tiff-{scheme}-missing-byte-counts.bin")))
+            .expect("file");
+        let error = probe(&bytes, &Limits::default()).expect_err(scheme);
+        assert_eq!(error.code(), codes::CORRUPT, "{scheme}: {error}");
+    }
+    let raw = fs::read(
+        corpus("evil").join("tiff-missing-strip-byte-counts-is-not-needed-for-raw-data.bin"),
+    )
+    .expect("file");
+    probe(&raw, &Limits::default()).expect("raw data needs no byte counts");
+}
+
+#[test]
 fn random_bytes_after_a_valid_signature_are_refused_cleanly() {
     let mut rng = Rng(7);
     for round in 0..3000_u32 {
@@ -304,5 +340,245 @@ fn random_bytes_after_a_valid_signature_are_refused_cleanly() {
                 "{round}"
             );
         }
+    }
+}
+
+/// Every hostile TIFF, in every frame it may have: a picture or a typed error and never a panic, and `probe` says
+/// what `decode` found whenever `decode` finds a picture.
+#[test]
+fn every_hostile_tiff_answers_in_every_frame_and_probe_agrees_with_decode() {
+    let manifest = fs::read_to_string(corpus("evil").join("manifest.tsv")).expect("manifest");
+    let mut checked = 0;
+    for line in manifest.lines().filter(|l| l.starts_with("tiff-")) {
+        let cols: Vec<&str> = line.split('\t').collect();
+        let (name, limits) = (cols[0], profile(cols[1]));
+        let bytes = fs::read(corpus("evil").join(format!("{name}.bin"))).expect("file");
+        if let Ok(d) = decode(&bytes, &limits) {
+            let info = probe(&bytes, &limits)
+                .unwrap_or_else(|e| panic!("{name}: decodes, but probe says: {e}"));
+            assert_eq!(
+                (info.width, info.height),
+                (d.pixels.width(), d.pixels.height()),
+                "{name}"
+            );
+            assert_eq!(info.frames, d.frames, "{name}");
+        }
+        for frame in 0..4 {
+            match decode_frame(&bytes, &limits, frame) {
+                Ok(d) => {
+                    assert_eq!(d.frame, frame, "{name}");
+                    assert_eq!(
+                        d.pixels.as_raw().len(),
+                        d.pixels.width() as usize
+                            * d.pixels.height() as usize
+                            * d.pixels.channels(),
+                        "{name} frame {frame}"
+                    );
+                }
+                Err(e) => assert!(
+                    (1..=2).contains(&e.code().layer().digit()),
+                    "{name} frame {frame}: {e}"
+                ),
+            }
+        }
+        checked += 1;
+    }
+    assert!(checked >= 500, "{checked}");
+}
+
+/// The first directory of a TIFF written by the corpus tools: (big endian, offset, entry count).
+fn first_directory(bytes: &[u8]) -> Option<(bool, usize, usize)> {
+    let big = match bytes.get(..4)? {
+        b"II*\0" => false,
+        b"MM\0*" => true,
+        _ => return None,
+    };
+    let b = bytes.get(4..8)?;
+    let dir = (if big {
+        u32::from_be_bytes([b[0], b[1], b[2], b[3]])
+    } else {
+        u32::from_le_bytes([b[0], b[1], b[2], b[3]])
+    }) as usize;
+    let c = bytes.get(dir..dir + 2)?;
+    let count = usize::from(if big {
+        u16::from_be_bytes([c[0], c[1]])
+    } else {
+        u16::from_le_bytes([c[0], c[1]])
+    });
+    (count > 0 && dir + 2 + 12 * count + 4 <= bytes.len()).then_some((big, dir, count))
+}
+
+/// Write `value` in `size` bytes (2 or 4) at `at`, in the byte order of the file.
+fn put(bytes: &mut [u8], big: bool, at: usize, size: usize, value: u32) {
+    if size == 2 {
+        let v = value as u16;
+        bytes[at..at + 2].copy_from_slice(&if big {
+            v.to_be_bytes()
+        } else {
+            v.to_le_bytes()
+        });
+    } else {
+        bytes[at..at + 4].copy_from_slice(&if big {
+            value.to_be_bytes()
+        } else {
+            value.to_le_bytes()
+        });
+    }
+}
+
+/// Damage the first directory of a TIFF: types, counts, values, offsets, tags, the link, the entry count. The
+/// directory stays a directory, so that the damage gets past the parser and into the code that trusts it.
+fn damage_directory(bytes: &mut [u8], rng: &mut Rng) {
+    const COUNTS: [u32; 8] = [0, 1, 2, 3, 255, 65535, 0xFFFF_FFFF, 1 << 24];
+    const TAGS: [u32; 22] = [
+        256, 257, 258, 259, 262, 266, 273, 277, 278, 279, 284, 292, 293, 317, 320, 322, 323, 324,
+        325, 338, 339, 347,
+    ];
+    let Some((big, dir, count)) = first_directory(bytes) else {
+        return;
+    };
+    let len = bytes.len() as u64;
+    for _ in 0..=(rng.next() % 3) {
+        let entry = dir + 2 + 12 * (rng.next() % count as u64) as usize;
+        match rng.next() % 9 {
+            0 => put(bytes, big, entry + 2, 2, (rng.next() % 16) as u32),
+            1 => put(bytes, big, entry + 4, 4, COUNTS[(rng.next() % 8) as usize]),
+            2 => put(bytes, big, entry + 8, 4, rng.next() as u32),
+            3 => put(
+                bytes,
+                big,
+                entry + 8,
+                4,
+                (rng.next() % (2 * len + 1)) as u32,
+            ),
+            4 => put(bytes, big, entry, 2, TAGS[(rng.next() % 22) as usize]),
+            5 => {
+                let other = dir + 2 + 12 * (rng.next() % count as u64) as usize;
+                for k in 2..12 {
+                    bytes.swap(entry + k, other + k);
+                }
+            }
+            6 => {
+                let links = [
+                    0,
+                    4,
+                    8,
+                    dir as u32,
+                    len as u32,
+                    len as u32 + 2,
+                    rng.next() as u32,
+                ];
+                put(
+                    bytes,
+                    big,
+                    dir + 2 + 12 * count,
+                    4,
+                    links[(rng.next() % 7) as usize],
+                );
+            }
+            7 => {
+                let counts = [0, count as u32 - 1, count as u32 + 1, 65535];
+                put(bytes, big, dir, 2, counts[(rng.next() % 4) as usize]);
+            }
+            _ => {
+                let at = dir + (rng.next() % (2 + 12 * count as u64)) as usize;
+                bytes[at] ^= 1 << (rng.next() % 8);
+            }
+        }
+    }
+}
+
+/// The TIFF corpus with its directories damaged thousands of ways: whatever the entries now say, the answer is a
+/// picture or a typed error, quickly, and never a panic.
+#[test]
+fn tiff_files_with_damaged_directories_never_panic_or_hang() {
+    let limits = Limits {
+        deadline: Some(Duration::from_secs(5)),
+        ..Limits::small()
+    };
+    let mut names: Vec<_> = fs::read_dir(corpus("tiff"))
+        .expect("corpus")
+        .map(|e| e.expect("entry").path())
+        .filter(|p| p.extension().is_some_and(|x| x == "tif"))
+        .collect();
+    names.sort();
+    let (mut decoded, mut refused) = (0_u32, 0_u32);
+    let mut histogram = std::collections::BTreeMap::new();
+    let started = Instant::now();
+    for (index, path) in names.iter().enumerate() {
+        let original = fs::read(path).expect("file");
+        if original.len() > 4096 {
+            continue; // the large ones are cut and flipped in tiff_corpus.rs
+        }
+        for seed in 0..24_u64 {
+            let mut rng = Rng(index as u64 * 1000 + seed);
+            let mut damaged = original.clone();
+            damage_directory(&mut damaged, &mut rng);
+            for frame in 0..2 {
+                let one = Instant::now();
+                match decode_frame(&damaged, &limits, frame) {
+                    Ok(d) => {
+                        decoded += 1;
+                        assert_eq!(
+                            d.pixels.as_raw().len(),
+                            d.pixels.width() as usize
+                                * d.pixels.height() as usize
+                                * d.pixels.channels(),
+                            "{path:?} seed {seed}"
+                        );
+                    }
+                    Err(e) => {
+                        refused += 1;
+                        *histogram.entry(e.code().to_string()).or_insert(0_u32) += 1;
+                        assert!(
+                            (1..=2).contains(&e.code().layer().digit()),
+                            "{path:?} seed {seed}: {e}"
+                        );
+                    }
+                }
+                assert!(
+                    one.elapsed() < Duration::from_secs(3),
+                    "{path:?} seed {seed} took {:?}",
+                    one.elapsed()
+                );
+            }
+            let _ = probe(&damaged, &limits);
+        }
+    }
+    assert!(
+        decoded > 1000 && refused > 2000,
+        "decoded {decoded}, refused {refused}"
+    );
+    // The damage must reach different parts of the decoder, not one early check.
+    assert!(histogram.len() >= 5, "{histogram:?}");
+    assert!(started.elapsed() < Duration::from_secs(120));
+}
+
+#[test]
+fn random_bytes_after_a_valid_tiff_header_are_refused_cleanly() {
+    let mut rng = Rng(11);
+    for round in 0..4000_u32 {
+        let len = (rng.next() % 300) as usize;
+        let big = rng.next() % 2 == 0;
+        let first = [8_u32, 8, 8, 12, 16, (rng.next() % 300) as u32][(rng.next() % 6) as usize];
+        let mut bytes = if big {
+            b"MM\0*".to_vec()
+        } else {
+            b"II*\0".to_vec()
+        };
+        bytes.extend_from_slice(&if big {
+            first.to_be_bytes()
+        } else {
+            first.to_le_bytes()
+        });
+        bytes.extend((0..len).map(|_| rng.next() as u8));
+        if let Ok(d) = decode(&bytes, &Limits::small()) {
+            assert_eq!(
+                d.pixels.as_raw().len(),
+                d.pixels.width() as usize * d.pixels.height() as usize * d.pixels.channels(),
+                "{round}"
+            );
+        }
+        let _ = probe(&bytes, &Limits::small());
     }
 }

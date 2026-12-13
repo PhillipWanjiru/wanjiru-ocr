@@ -4,22 +4,27 @@ A local-first OCR engine in Rust, built around a quality contract: every claim a
 latency is a test that can fail. First target: business paper, meaning invoices, receipts and identity documents
 with a machine-readable zone. The name is a dedication ([DEDICATION.md](DEDICATION.md)).
 
-> **Status: Phase 1 of 10 (foundation). There is no OCR yet.** The repository holds the structure later phases
-> stand on and the harness that will judge them. The evaluation fixtures are fictional. Next is Phase 2: image
-> and PDF decoding, SIMD kernels, the sandboxed worker and fuzzing (`crates/*/CONTRACT.md` say what lands when).
+> **Status: Phase 2 of 10 (see the page), in progress. There is no OCR yet.** The repository holds the structure
+> later phases stand on, the harness that will judge them, and the decoders that turn a file into a page image: PNG,
+> JPEG and TIFF are written and checked against their reference libraries. WebP, the PDF reader, the sandboxed worker,
+> SIMD kernels and fuzzing are next (`crates/*/CONTRACT.md` say what lands when). The evaluation fixtures are fictional.
 
 ## What exists
 
-- **Workspace:** 25 crates in six layers, each with a `CONTRACT.md`. Five have code (`types`, `math`, `docir`,
-  `eval`, `cli`); twenty are contracts waiting for their phase.
+- **Workspace:** 25 crates in six layers, each with a `CONTRACT.md`. Seven have code (`types`, `math`, `docir`,
+  `eval`, `cli`, `imgproc`, `codecs`); eighteen are contracts waiting for their phase.
 - **DocIR v0** (`wanjiru-docir`): the format every stage reads and writes. JSON Schema, strict parser, RFC 8785
   canonical JSON with a stable SHA-256, geometry in source pixels with invertible transform chains (ADR-004).
 - **`wanjiru eval`** (`wanjiru-eval`): exact and bootstrap-t intervals resampled by document, three-valued verdicts
   (pass, fail, inconclusive), a sample-size planner, independent validators for amounts, ISO dates, IBANs and ICAO
   machine-readable zones. Three draft quality contracts in `eval/contracts/`.
 - **`cargo xtask check`:** the architecture rules below, as checks that fail the build.
+- **Decoders** (`wanjiru-codecs`): PNG, JPEG and TIFF in safe Rust, with limits on pixels, memory, frames, expansion
+  and time metered inside every decode. Each is checked against ground truth from an independent writer, against
+  libpng, libjpeg-turbo and libtiff through Pillow, OpenCV and ImageMagick, against hostile files, and against
+  planted faults (63, 737 and 1,218) that the tests must notice.
 - **Independent oracles** (`tools/oracles`): Python and Node re-implementations that generate the committed golden
-  vectors, and a mutation check (17 planted faults, all caught).
+  vectors and the image corpora, and a mutation check (17 planted faults in the harness, all caught).
 
 ## Quick start
 
@@ -65,12 +70,13 @@ Dependencies point down only (`cargo xtask check-layers`; ADR-011 lists the exce
 | No telemetry; recognition makes no network call (ADR-008) | contracts name every dependency |
 | A performance budget is written before it is measured, and a miss stays a miss | `docs/budgets.md` |
 
-Decisions are in `docs/adr/` (seven accepted, four proposed). What the checks themselves were tested against is in
+Decisions are in `docs/adr/` (seven accepted, five proposed). What the checks themselves were tested against is in
 `docs/lab/`.
 
 ## Known gaps
 
-- No OCR, no models, no real documents. Nothing here is a claim about accuracy.
+- No OCR, no models, no real documents. Nothing here is a claim about accuracy. The decoders have not met a file from
+  a scanner or a phone.
 - One budget is missed: parsing, validating and canonicalising a 1 MB DocIR document takes 23.6 ms against a 20 ms
   target (`docs/budgets.md`). Timings come from shared machines, not a reference machine.
 - The tests have run on x86-64 Linux only.

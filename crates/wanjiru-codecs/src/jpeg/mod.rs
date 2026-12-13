@@ -213,6 +213,24 @@ struct State<'a> {
     coef_bits: Vec<[i8; 64]>,
     planes: Vec<Vec<u8>>,
     store: Vec<Vec<[i16; 64]>>,
+    /// Set when the JPEG lives inside another file, which says how three components are to be read.
+    space_override: Option<Space>,
+}
+
+/// How the three components of a JPEG inside another file are to be read; the file's own markers
+/// are not consulted.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Components {
+    Rgb,
+    YCbCr,
+}
+
+/// A JPEG that is one piece of another file (a TIFF strip or tile).
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct Embedded<'a> {
+    /// A tables-only stream read before the data, as TIFF's `JPEGTables` is.
+    pub tables: Option<&'a [u8]>,
+    pub components: Components,
 }
 
 /// Read the header of a JPEG without decoding it.
@@ -233,6 +251,25 @@ pub(crate) fn probe(bytes: &[u8], budget: &Budget) -> Result<Info> {
 /// Decode a JPEG.
 pub(crate) fn decode(bytes: &[u8], budget: &mut Budget) -> Result<Decoded> {
     let mut state = State::new(bytes);
+    state.read_markers(budget, false)?;
+    state.finish(budget)
+}
+
+/// Decode a JPEG that is a piece of another file. Its metadata (JFIF, EXIF, ICC, Adobe) is not
+/// consulted: the file around it describes the picture.
+pub(crate) fn decode_embedded(
+    bytes: &[u8],
+    embedded: &Embedded<'_>,
+    budget: &mut Budget,
+) -> Result<Decoded> {
+    let mut state = State::new(bytes);
+    state.space_override = Some(match embedded.components {
+        Components::Rgb => Space::Rgb,
+        Components::YCbCr => Space::YCbCr,
+    });
+    if let Some(tables) = embedded.tables {
+        state.read_tables(tables, budget)?;
+    }
     state.read_markers(budget, false)?;
     state.finish(budget)
 }
@@ -261,6 +298,7 @@ impl<'a> State<'a> {
             coef_bits: Vec::new(),
             planes: Vec::new(),
             store: Vec::new(),
+            space_override: None,
         }
     }
 
@@ -365,6 +403,50 @@ impl<'a> State<'a> {
                 );
             }
             Some(_) => {}
+        }
+        Ok(())
+    }
+
+    /// A stream that holds only tables: start of image, quantisation and Huffman tables, a restart
+    /// interval, comments and application data (which are ignored), end of image.
+    fn read_tables(&mut self, tables: &[u8], budget: &mut Budget) -> Result<()> {
+        if !tables.starts_with(&[0xFF, 0xD8]) {
+            return Err(corrupt(
+                "the shared tables do not start with a start-of-image marker",
+            ));
+        }
+        let mut pos = 2;
+        let mut skipped = 0;
+        loop {
+            budget.tick()?;
+            let Some((code_pos, marker)) = find_marker(tables, pos, &mut skipped) else {
+                break;
+            };
+            budget.structure(1)?;
+            match marker {
+                0xD9 => break,
+                0x01 | 0xD0..=0xD7 => pos = code_pos + 1,
+                0xD8 => {
+                    return Err(corrupt(
+                        "a second start-of-image marker in the shared tables",
+                    ));
+                }
+                0xC4 | 0xDB | 0xDD | 0xE0..=0xEF | 0xFE => {
+                    let (payload, next) = segment(tables, code_pos)?;
+                    pos = next;
+                    match marker {
+                        0xC4 => self.read_huffman_tables(payload)?,
+                        0xDB => self.read_quant_tables(payload)?,
+                        0xDD => self.read_restart_interval(payload)?,
+                        _ => {}
+                    }
+                }
+                _ => {
+                    return Err(corrupt(
+                        "the shared tables hold something other than tables",
+                    ));
+                }
+            }
         }
         Ok(())
     }
@@ -883,6 +965,9 @@ impl<'a> State<'a> {
     fn colour_space(&mut self, frame: &Frame) -> Space {
         if frame.comps.len() == 1 {
             return Space::Grey;
+        }
+        if let Some(space) = self.space_override {
+            return space;
         }
         if self.jfif.is_some() {
             return Space::YCbCr;

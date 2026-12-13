@@ -3,10 +3,11 @@
 
 Each case is written by this script with its intended outcome: `ok`, or the stable error code a decoder
 must return (`WNJ-E2xxx`). The expectations come from reading the format specification, not from running
-the decoder. `profile` picks the resource limits of the test (default | small | tight; see
-crates/wanjiru-codecs/tests/evil.rs).
+the decoder. `profile` picks the resource limits of the test (default | small | tight | unbounded | free-40;
+see crates/wanjiru-codecs/tests/evil.rs).
 
-Writes crates/wanjiru-codecs/tests/corpora/evil/{*.bin, manifest.tsv}.
+Writes crates/wanjiru-codecs/tests/corpora/evil/{*.bin, manifest.tsv}. The PNG and JPEG cases are in this file; the
+TIFF cases are in evil_tiff*.py (a byte-level builder, then the cases by what they attack).
 
 Usage: make_evil_corpus.py [--check]
 """
@@ -16,6 +17,7 @@ import sys
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "..", "..", "crates", "wanjiru-codecs", "tests", "corpora", "evil")
 
 SIG = b"\x89PNG\r\n\x1a\n"
@@ -436,7 +438,17 @@ def cases():
     add("png-5000-chunks-default", png(4, 4, extra_before=many), "default", "ok")
     add("png-trns-on-rgba-ignored", png(4, 4, colour=6, data=image_data(4, 4, 32), extra_before=chunk(b"tRNS", bytes(6))), "default", "ok")
     jpeg_cases(add)
+    tiff_cases(add)
     return out
+
+
+def tiff_cases(add):
+    """Hostile TIFF files (evil_tiff*.py). Their JPEG strips are built with the JPEG builders above."""
+    import types
+
+    import evil_tiff
+    evil_tiff.tiff_cases(add, types.SimpleNamespace(jpeg=jpeg, jdqt=jdqt, jbits=jbits, DC0=DC0, AC0=AC0, SOI=SOI,
+                                                    EOI=EOI, C444=C444))
 
 
 def build():

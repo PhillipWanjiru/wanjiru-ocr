@@ -25,6 +25,7 @@ mod jpeg;
 pub mod limits;
 mod png;
 pub mod sniff;
+mod tiff;
 
 use wanjiru_types::{ErrorKind, Result, WnjError, codes};
 
@@ -54,6 +55,7 @@ pub fn decode_frame(bytes: &[u8], limits: &Limits, frame: u32) -> Result<Decoded
             }
             jpeg::decode(bytes, &mut budget)
         }
+        Format::Tiff => tiff::decode(bytes, &mut budget, frame),
         other => Err(not_decodable(other)),
     }
 }
@@ -64,11 +66,12 @@ pub fn probe(bytes: &[u8], limits: &Limits) -> Result<Info> {
     match sniff(bytes) {
         Format::Png => png::probe(bytes, &budget),
         Format::Jpeg => jpeg::probe(bytes, &budget),
+        Format::Tiff => tiff::probe(bytes, &budget),
         other => Err(not_decodable(other)),
     }
 }
 
-fn no_such_frame(frame: u32, frames: u32) -> WnjError {
+pub(crate) fn no_such_frame(frame: u32, frames: u32) -> WnjError {
     WnjError::new(
         codes::NO_SUCH_FRAME,
         ErrorKind::InvalidInput,

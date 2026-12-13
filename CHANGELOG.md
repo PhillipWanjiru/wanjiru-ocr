@@ -16,15 +16,22 @@ once it has a release; until then every `0.x` version may change anything.
   JPEG decoder (baseline, extended sequential and progressive, Huffman-coded, 8-bit grey and three-component,
   every whole-number sampling ratio, restart intervals, EXIF orientation and density, ICC profiles, JFIF and Adobe
   colour rules) whose output equals libjpeg-turbo's sample for sample, with stable `jpeg.*` warnings for files
-  that are damaged but whole (a missing end marker, stray or trailing data, a progression that never completes).
+  that are damaged but whole (a missing end marker, stray or trailing data, a progression that never completes),
+  and a TIFF decoder (classic files in either byte order, any number of frames, strips or tiles, chunky or planar;
+  no compression, PackBits, LZW, Deflate, CCITT run-length, Group 3 and Group 4, and JPEG; 1 to 16-bit grey, palette
+  and RGB, with alpha; the horizontal predictor) that follows the PNG rules for pixels and has stable `tiff.*`
+  warnings for files that are damaged but whole (a broken chain of directories, unreadable orientation, resolution
+  or ICC data, ignored extra samples, 8-bit palettes).
 - Error codes `WNJ-E1008`, `E1009` and `E2001` to `E2012` (`docs/errors.md`).
 - Independent oracles and corpora: DEFLATE against Python's zlib on 1,200 streams and 8,192 damaged copies; PNG
   against ground truth no decoder produced (210 files) with Pillow, libpng (through OpenCV) and ImageMagick as
   witnesses; JPEG against ground truth from its own encoder and a model of libjpeg-turbo (442 files) with
-  Pillow, OpenCV and ImageMagick as witnesses; 208 hostile files; damage fuzzing of every valid PNG and of six
-  JPEG files.
-- `tools/oracles/mutate.py` and planted faults in the decoders (63 in PNG, 737 in JPEG), all caught by the
-  tests or proven unable to change behaviour (`docs/lab`).
+  Pillow, OpenCV and ImageMagick as witnesses; TIFF against ground truth from its own writer and a model of the
+  format (699 files, 729 frames) with libtiff, through Pillow and ImageMagick, and tifffile as witnesses, and 236
+  files written by libtiff itself; 789 hostile files (581 of them TIFF); damage fuzzing of every valid PNG, of six
+  JPEG files and of nineteen TIFF files, and 28,800 damaged TIFF directories.
+- `tools/oracles/mutate.py` and planted faults in the decoders (63 in PNG, 737 in JPEG, 1,218 in TIFF), all caught
+  by the tests or proven unable to change behaviour (`docs/lab`).
 - ADR-012 (in-house safe decoders checked against reference decoders), proposed.
 
 ### Fixed

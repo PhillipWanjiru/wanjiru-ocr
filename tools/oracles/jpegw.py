@@ -501,13 +501,15 @@ def exif_block(orientation=None, dpi=None, big=False, unit=2):
 # ------------------------------------------------------------------------------------- whole files
 def encode(geom, coefs, quant, scans, sof_kind=0, restart=0, strategy="skewed", dht="per-scan",
            pre=b"", between=None, tail=b"", fill=False, dqt_precision=0, dqt_split=False, end=True,
-           raw_after_scan=None):
+           raw_after_scan=None, tables=None):
     """Write a JPEG.
 
     geom: Geometry. coefs: per component (pbh, pbw, 64) quantised coefficients, natural order.
     quant: {tq: natural-order values}. scans: [{comps, ss, se, ah, al, dc, ac, progressive}] or
     {"raw": bytes} (inserted as is) or {"quant": (tq, values, precision)} (a DQT, also changing what
     components that meet it later latch). `pre`: segments after SOI (APPn, comments). `tail` follows EOI.
+    `tables`: {(class, id): HuffTable} to use for every scan, written in one DHT before the first scan,
+    instead of tables built from the symbols of the image (so that several images can share them).
     """
     out = bytearray(soi() + pre)
     tables_def = [(tq, quant[tq], dqt_precision) for tq in sorted(quant)]
@@ -533,7 +535,11 @@ def encode(geom, coefs, quant, scans, sof_kind=0, restart=0, strategy="skewed", 
                 d = f.setdefault((e[1], e[2]), {})
                 d[e[3]] = d.get(e[3], 0) + 1
         freqs.append(f)
-    if dht == "upfront":
+    if tables is not None:
+        dht = "upfront"
+        shared = tables
+        out += seg(0xC4, b"".join(t.dht(k[0], k[1]) for k, t in sorted(shared.items())))
+    elif dht == "upfront":
         union = {}
         for f in freqs:
             for key, d in f.items():
