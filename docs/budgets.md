@@ -3,9 +3,10 @@
 What "fast enough" means for each part of the system, and what has been measured so far. Every contract
 under `crates/*/CONTRACT.md` points here from its *Budget* section.
 
-Status of this file: **Phase 1.** Eight entries are measured, in nine rows (the pieces that exist: geometry,
-maths, DocIR, evaluation, the command line). The rest are defined and wait for their crate. One budget is missed and is
-reported as missed (see *B-docir-01*).
+Status of this file: **Phase 2, in progress.** Eight entries are measured, in nine rows (the pieces that existed in
+Phase 1: geometry, maths, DocIR, evaluation, the command line). Fifteen entries for the image operations and the page
+chain have their targets and are not yet measured (*Phase 2: image operations*). The rest are defined and wait for
+their crate. One budget is missed and is reported as missed (see *B-docir-01*).
 
 ## Rules
 
@@ -132,6 +133,70 @@ repeated runs on the fixed machine, blocking only when the lower end of a bootst
 of medians is above 1.05 (the same method the evaluation harness uses for paired relative changes). Until that
 exists, rule 6 stands: nothing blocks, and a suspicious drop is looked at by hand.
 
+## Phase 2: image operations (targets set on 2026-12-13, before any operation was written)
+
+Nothing in this section has been measured. Every row has its number and its reason. The measurements arrive in the
+change that adds the operations, in this table, under the same IDs, and a target is not edited after that (rule 2).
+
+**Where the page budget comes from.** The tightest of the quality contracts is the receipt's: 800 ms at the median per
+page (`B-engine-01`). The plan for Phase 2 gives ingest and preprocessing 140 ms of it, 17.5 %. ADR-012 splits those
+140 ms: 70 ms to decode a 3.87-megapixel page (A4 at 200 dpi, 1,654 x 2,339 = 3,868,706 pixels), which leaves
+**70 ms** for the operations below and for the pipeline's own copying. `B-ingest-01` is the whole 140 ms, measured end
+to end when the ingest pipeline exists (R5); `B-imgproc-15` is the 70 ms.
+
+**Cost model.** One pass over the pixels costs about 1 ns per pixel: the decoders of this phase write a 3.87-megapixel
+grey page by copying in 0.52 ms, an RGB page in 1.48 ms and expand a bilevel page in 3.52 ms, which is 0.13 to 0.9 ns
+per pixel (`docs/lab/2026-12-12.md`, section 6). A multiply-accumulate that is not shared with a neighbour costs about
+another nanosecond in safe scalar code, with no SIMD (the plan keeps a SIMD kernel only if it is at least twice as
+fast). A target is the number of passes and taps of the intended algorithm times that, rounded up for borders and
+set-up. Where the algorithm is the one the plan spends the 70 ms on, the row says so.
+
+**Units.** "Per MP" is per megapixel of the input, except for the upscaling row, where it is per megapixel of the
+output. "Scratch" is the memory allocated beyond the input and the output, in bytes per pixel of the same image, at the
+peak. All images are 8-bit grey unless the row says RGB. Every row is timed on the real-glyph page of the corpus
+(`tests/corpora/glyphs`, an A4 page at 200 dpi) or on a reduced copy of it, as the row says.
+
+| ID | What | Target, ms per MP | Scratch, bytes per pixel | Reason |
+|---|---|---|---|---|
+| B-imgproc-01 | `to_grey`, RGB page | 1.5 | 0 | one pass, three multiply-accumulates |
+| B-imgproc-02 | `resize`, Box, half the size on each axis | 3.0 | 0.5 | two taps on each axis, one intermediate of half the width |
+| B-imgproc-03 | `resize`, Bilinear, twice the size on each axis (per MP of output) | 4.0 | 0.5 | two taps on each axis, the horizontal pass on the smaller image |
+| B-imgproc-04 | `gaussian_blur`, sigma 2 | 25 | 2 | 9 folded taps on each axis, a 16-bit intermediate |
+| B-imgproc-05 | `box_blur`, window 31 x 31 | 8 | 2 | running sums: constant work per pixel, a 16-bit intermediate |
+| B-imgproc-06 | `erode` and `dilate`, window 31 x 31 | 12 | 1 | van Herk and Gil-Werman: three comparisons per pixel on each axis |
+| B-imgproc-07 | `sauvola`, window 31 | 25 | 16 | two integral images of 8 bytes per pixel, eight look-ups and a square root per pixel |
+| B-imgproc-08 | `otsu_threshold` and `threshold` | 2 | 0 | a histogram pass and a threshold pass |
+| B-imgproc-09 | `label_components`, eight-connected, on a binarised text page | 10 | 2 | one pass with union-find, a relabelling pass |
+| B-imgproc-10 | `distance_squared`, on a binarised text page | 20 | 4 | two passes of the exact method, an intermediate plane of 4 bytes |
+| B-imgproc-11 | `rotate`, Bilinear, 3 degrees, same canvas | 7 | 0 | one pass, four loads and twelve bits of weight |
+| B-imgproc-12 | `flatten_illumination` | 12 | 1.5 | reduce, estimate on the small grid, enlarge, one multiplication per pixel |
+| B-imgproc-13 | `estimate_skew`, +-15 degrees, on the page at half size (0.97 MP) | 12 | 1 | the share of the 70 ms below |
+| B-imgproc-14 | `assess` (quality measures), on the page at half size (0.97 MP) | 10 | 1 | the share of the 70 ms below |
+| B-imgproc-15 | the chain below, on the full 3.87-megapixel page | 70 ms in all | 10 | the share of the page budget |
+
+**The chain, `B-imgproc-15`.** The worst case, which is every page skewed: `to_grey` of the full page, `resize` by a
+half, `estimate_skew` and `assess` on the half-size copy, `rotate` of the full page.
+
+| Step | Image | Target | Time |
+|---|---|---|---|
+| `to_grey` | 3.87 MP | 1.5 ms per MP | 5.8 ms |
+| `resize`, Box, by a half | 3.87 MP in | 3.0 ms per MP | 11.6 ms |
+| `estimate_skew` | 0.97 MP | 12 ms per MP | 11.6 ms |
+| `assess` | 0.97 MP | 10 ms per MP | 9.7 ms |
+| `rotate`, Bilinear | 3.87 MP | 7 ms per MP | 27.1 ms |
+| sum | | | 65.8 ms |
+| left for orientation, allocation and the pipeline | | | 4.2 ms |
+
+Rows 01 to 03 and 11 are the ones the chain leans on, and `rotate` is more than a third of it. If `rotate` misses, the
+first thing tried is to run it only when the skew is above a threshold; that changes the typical page, not the worst
+case, and the miss stays a miss (rule 7). The other rows are not on the page's critical path: they serve detection,
+quality and the line segmentation of later phases, and their targets say what is acceptable for a page processed
+once, not what the 70 ms allows.
+
+**What is not promised.** The sandbox is not the reference machine. The page is rendered text, not a scan: real scans
+carry noise that changes the number of ink pixels, which changes rows 07, 09, 10 and 13 most. Peak memory is measured as
+the peak resident set of a run of the operation, not by counting allocations.
+
 ## Defined, waiting for their crate
 
 Each row names what will be measured, when, and where the target comes from. **No target is invented here.**
@@ -141,7 +206,7 @@ derivation, in the first change that adds the benchmark, before the first measur
 | ID | Crate | What is measured | From | Target |
 |---|---|---|---|---|
 | B-simd-NN (one per kernel) | `wanjiru-simd` | scalar time, vector time, speed-up | Phase 2 | at least 2x faster than scalar on the reference machine, or the kernel is deleted (contract) |
-| B-imgproc-NN (one per operation) | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per megapixel | Phase 2 | set before the first measurement |
+| B-imgproc-01 to B-imgproc-15 | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per pixel | Phase 2 | set on 2026-12-13, before any operation was written: see *Phase 2: image operations* |
 | B-codecs-01 | `wanjiru-codecs` | decode time and peak memory per format at 12 megapixels | Phase 2 | set before the first measurement; the memory limit is enforced by the worker, not assumed |
 | B-pdf-01 | `wanjiru-pdf` | rasterisation time per page at 200 and 300 dpi; peak memory | Phase 2 | set before the first measurement |
 | B-worker-01 | `wanjiru-worker` | start-up time; per-job round-trip overhead | Phase 2 | set before the first measurement |
