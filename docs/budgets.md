@@ -5,8 +5,10 @@ under `crates/*/CONTRACT.md` points here from its *Budget* section.
 
 Status of this file: **Phase 2, in progress.** Eight entries are measured, in nine rows (the pieces that existed in
 Phase 1: geometry, maths, DocIR, evaluation, the command line). Fifteen entries for the image operations and the page
-chain have their targets and are not yet measured (*Phase 2: image operations*). The rest are defined and wait for
-their crate. One budget is missed and is reported as missed (see *B-docir-01*).
+chain, in sixteen rows, are measured too (*Phase 2: image operations*): their time targets are met, after one miss that
+is told in full (rotation, 5 times too slow at first), and one memory target is missed by 0.1 % and stays missed
+(*B-imgproc-07*). The rest are defined and wait for their crate. Two budgets are missed and are reported as missed (see
+*B-docir-01* and *B-imgproc-07*).
 
 ## Rules
 
@@ -135,8 +137,9 @@ exists, rule 6 stands: nothing blocks, and a suspicious drop is looked at by han
 
 ## Phase 2: image operations (targets set on 2026-12-13, before any operation was written)
 
-Nothing in this section has been measured. Every row has its number and its reason. The measurements arrive in the
-change that adds the operations, in this table, under the same IDs, and a target is not edited after that (rule 2).
+Every row has its number and its reason, written before any operation existed. The measurements came with the change
+that added the operations, under the same IDs (*Measured in Phase 2*, below), and no target was edited after that
+(rule 2).
 
 **Where the page budget comes from.** The tightest of the quality contracts is the receipt's: 800 ms at the median per
 page (`B-engine-01`). The plan for Phase 2 gives ingest and preprocessing 140 ms of it, 17.5 %. ADR-012 splits those
@@ -197,6 +200,150 @@ once, not what the 70 ms allows.
 carry noise that changes the number of ink pixels, which changes rows 07, 09, 10 and 13 most. Peak memory is measured as
 the peak resident set of a run of the operation, not by counting allocations.
 
+### Measured in Phase 2
+
+```sh
+cargo build --release -p wanjiru-codecs --example imgproc_budgets
+./target/release/examples/imgproc_budgets        # about 20 seconds; prints the machine line and the tables
+```
+
+Nothing else may run on the machine meanwhile (see *Measuring*).
+
+**How a row is measured.** *Time:* the work is run twice unmeasured and then nine times; the median of the nine is one
+**round**. The whole set of rows is measured in five rounds, one after the other, so that a quiet or a busy minute of the
+machine does not decide a row. The tables give the median of the five rounds, the fastest and the slowest round, and how
+many rounds met the target. The chain runs eleven times in each round, the first two unmeasured, and its steps are timed
+one by one. *Scratch:* each row is run in a fresh process (the program starts itself) that runs the row once on a small
+synthetic page, so that the code it needs is resident, reads its input from a file, runs the row on it, and reports the
+growth of the resident set at its peak (`VmHWM`, reset through `/proc/self/clear_refs`) beyond the baseline, minus the
+bytes of the output, minus what a process that runs nothing grows by (4 KiB). A figure is judged with 0.01 byte per pixel
+of room (about 39 KB for the page), because the resident set is read in kilobytes. Linux only.
+
+**Machines.** The sandbox host changed between sessions. The first two measurements below were taken on
+`Intel(R) Xeon(R) Processor @ 2.80GHz`, 2 cores, linux x86_64 (2026-12-17); the final one on
+`Intel(R) Xeon(R) Processor @ 2.30GHz`, 2 cores, linux x86_64 (2026-12-18), which was faster for this work, by 1.2 to
+1.7 times, in spite of its lower clock. Numbers from different hosts are compared only where a line says so, and
+none of them is the reference machine (*Where the numbers come from*).
+
+**Time, milliseconds per megapixel** (row 15: milliseconds in all). *First* is the first measurement of the finished
+operations: one round of nine runs, before any work on speed. *Changed* is five rounds on the same host after the one
+change described below, the rewrite of `rotate`. *Final* is five rounds on the other host, with its fastest and
+slowest round and the number of rounds that met the target.
+
+| ID | Target | First | Changed | Final | Final, rounds fastest to slowest | Rounds that met it |
+|---|---|---|---|---|---|---|
+| B-imgproc-01 `to_grey` | 1.5 | 1.25 | 1.14 | 0.95 | 0.94 to 1.45 | 5 of 5 |
+| B-imgproc-02 `resize`, Box, half | 3 | 2.59 | 2.37 | 1.51 | 1.49 to 1.53 | 5 of 5 |
+| B-imgproc-03 `resize`, Bilinear, twice (per MP out) | 4 | 3.84 | 3.71 | 2.27 | 2.25 to 2.32 | 5 of 5 |
+| B-imgproc-04 `gaussian_blur`, sigma 2 | 25 | 20.06 | 18.59 | 10.98 | 10.83 to 11.33 | 5 of 5 |
+| B-imgproc-05 `box_blur`, 31 x 31 | 8 | 5.42 | 4.80 | 3.19 | 2.97 to 3.91 | 5 of 5 |
+| B-imgproc-06 `erode`, 31 x 31 | 12 | 0.68 | 0.69 | 0.58 | 0.45 to 0.68 | 5 of 5 |
+| B-imgproc-06 `dilate`, 31 x 31 | 12 | 0.84 | 0.68 | 0.57 | 0.45 to 0.67 | 5 of 5 |
+| B-imgproc-07 `sauvola`, window 31 | 25 | 22.39 | 16.34 | 12.59 | 10.86 to 13.51 | 5 of 5 |
+| B-imgproc-08 `otsu_threshold`, `threshold` | 2 | 0.98 | 0.76 | 0.64 | 0.60 to 0.68 | 5 of 5 |
+| B-imgproc-09 `label_components`, 8-connected | 10 | 4.06 | 3.84 | 2.77 | 2.61 to 3.02 | 5 of 5 |
+| B-imgproc-10 `distance_squared` | 20 | 16.14 | 15.73 | 12.25 | 12.04 to 12.54 | 5 of 5 |
+| B-imgproc-11 `rotate`, Bilinear, 3 degrees | 7 | **36.11, missed** | 6.28 | 3.63 | 3.59 to 3.77 | 5 of 5 |
+| B-imgproc-12 `flatten_illumination`, block 32 | 12 | 3.35 | 3.45 | 2.54 | 2.44 to 2.61 | 5 of 5 |
+| B-imgproc-13 `estimate_skew`, half-size page | 12 | 6.11 | 5.83 | 3.85 | 3.83 to 4.06 | 5 of 5 |
+| B-imgproc-14 `assess`, half-size page | 10 | 4.42 | 4.23 | 3.14 | 3.13 to 3.23 | 5 of 5 |
+| B-imgproc-15 the chain on the full page, ms | 70 | **150.13, missed** | 53.55 | 37.21 | 35.48 to 42.56 | 5 of 5 |
+
+The first measurement was a single round, with a wider noise (row 07 ranged from 16.72 to 28.13 in it); only `rotate`
+changed between it and the second, so the other differences between those two columns are the machine's noise. The
+first run of the program on the final host, a minute before the one tabled, gave the same verdicts (row 03 met its
+target in 4 of 5 rounds in it, one round at 4.02 against 4; row 15 at 38.07 ms).
+
+**The miss, and what was done about it.** The first measurement showed two misses: `rotate` at 36.11 ms per megapixel
+against 7 (5.2 times too slow) and, because it is most of the chain, the chain at 150 ms against 70 (the steps: 5.1 ms
+for `to_grey`, 9.7 for `resize`, 7.0 for `estimate_skew`, 5.1 for `assess` and 129.2 for `rotate`). The target is
+unchanged and the miss stays in this history (rule 2). A profile (callgrind) found about 154 instructions per output
+pixel: a floating-point computation of the source point, saturating float-to-integer conversions, clamps, a call that
+looks up a row, and overflow checks (the release profile keeps them), for every pixel. The loop was rewritten, and
+nothing was dropped (rule 7): the source point of a pixel moves by the same step from one pixel to the next, so the loop
+keeps it as a 30-bit fixed-point number that is increased by that step, and it takes a pixel from this number only when
+the pixel is surely inside or surely outside the picture and the interpolation weights are more than 2^-10 of a weight
+step away from the point where they would round the other way (the error of the loop is below 2^-14 of a step); the
+other pixels, about four in a thousand, go through the original floating-point definition, which stays in the code as
+the reference. The result is byte for byte the same: the 110 cases of the committed vectors (a NumPy reference of the definition,
+checked against SciPy and OpenCV) and the digests of the determinism test pass unchanged, and a new test compares the
+loop with the definition on 2,000 random pictures and angles, on the longest rows the loop takes (2^16 pixels, where
+its steps add up the most) and on a page of 1,000 x 800 pixels; with the loop switched off by hand the oracle tests pass
+on the definition alone. Nine deliberate breakages of the loop were tried: eight are caught by the tests (one of them
+only after the long-row cases were added), and the ninth, rounding a step down instead of to nearest, is absorbed by
+the safety margin, by design. The rewrite took `rotate` to 6.28 ms per megapixel
+on the host of the first measurement (met, with a margin of 10 %) and to 3.6 on the final host.
+
+**Scratch, bytes per pixel** (final host; the figure is net of the output). Row 03 and the chain are per pixel of the
+output and of the full page.
+
+| ID | Target | Measured | |
+|---|---|---|---|
+| B-imgproc-01 | 0 | 0.000 | met |
+| B-imgproc-02 | 0.5 | 0.499 | met |
+| B-imgproc-03 | 0.5 | 0.499 | met |
+| B-imgproc-04 | 2 | 1.999 | met |
+| B-imgproc-05 | 2 | 1.999 | met |
+| B-imgproc-06 `erode`, `dilate` | 1 | 0.012 | met |
+| B-imgproc-07 | 16 | 16.016 | **missed**, by 0.1 % |
+| B-imgproc-08 | 0 | 0.000 | met |
+| B-imgproc-09 | 2 | 0.000 | met |
+| B-imgproc-10 | 4 | 0.000 | met |
+| B-imgproc-11 | 0 | 0.000 | met |
+| B-imgproc-12 | 1.5 | 0.000 | met |
+| B-imgproc-13 (per pixel of the half-size page) | 1 | 0.119 | met |
+| B-imgproc-14 (per pixel of the half-size page) | 1 | 0.000 | met |
+| B-imgproc-15 (the chain) | 10 | 1.250 | met |
+
+Rows 02 to 05 are what their algorithms hold by construction (a half-width intermediate, a 16-bit intermediate), and
+they measure at that to three decimals; row 15 is the full-size grey page and the half-size copy kept alive beside the
+output (1 + 0.25). Rows 09 and 10 hold nothing beyond their outputs (the labels and the squared distances).
+
+*A flaw in the first scratch measurements, found and fixed.* The first two runs of the program (on the first host) showed
+7 rows above their target, by 0.02 to 0.04 byte per pixel in the first run and 0.04 to 0.07 in the second, which
+would have been seven small misses (rows 01 to 05, 07 and 08). The cause is in the method, not in the operations: the
+resident set counts a page of program code when it is first touched, and the operation touched its code after the
+baseline was read (an excess of 150 to 270 KB on the page). The program now runs the row once on a small synthetic
+page before it reads the baseline, and the excess is gone. After that the rows whose figure is known by construction
+(02 to 05) read at that figure to three decimals, which is the check that the fix did not hide a real allocation.
+
+**B-imgproc-07: a miss that stays.** `sauvola` measures 16.016 bytes per pixel against a target of 16. The target was
+two integral images of 8 bytes per pixel; each has one more row and one more column than the page, which is
+(1,655 x 2,340) / (1,654 x 2,339) = 1.00103 times the memory, that is 16.0165 on this page, as measured. The time of
+the row is twice inside its target, and nothing depends on the memory, so the row is not changed and is reported as
+missed. Two ways to close it, to be measured before they are believed: handle the first row and column in the look-ups
+without a border, or keep the sums in 32 bits while the page has fewer than 2^24 pixels, which would take the row to
+12 bytes per pixel. Neither is done; the question returns with the benchmark pass in R8.
+
+**The chain** (median of the 45 measured runs, in milliseconds; the target column is the share the target table above
+allotted).
+
+| Step | Image | Allotted | First (2.8 GHz) | Final | Final, fastest to slowest |
+|---|---|---|---|---|---|
+| `to_grey` | 3.87 MP | 5.8 | 5.1 | 6.1 | 4.5 to 9.1 |
+| `resize`, Box, by a half | 3.87 MP in | 11.6 | 9.7 | 6.5 | 5.9 to 8.1 |
+| `estimate_skew` | 0.97 MP | 11.6 | 7.0 | 4.0 | 3.6 to 4.4 |
+| `assess` | 0.97 MP | 9.7 | 5.1 | 3.1 | 2.9 to 3.4 |
+| `rotate`, Bilinear | 3.87 MP | 27.1 | 129.2 | 17.4 | 15.5 to 22.7 |
+| sum of the medians | | 65.8 | 156.2 | 36.9 | |
+
+In the chain `to_grey` takes 6.1 ms, a little above the 5.8 its share allotted, although the row on its own is at
+0.95 ms per megapixel (3.7 ms). In the chain its output is a fresh allocation, which the row reuses from one run to the
+next; the difference of 2.4 ms is most likely the first touch of 3.87 MB of new memory in a virtual machine, which was
+not isolated. The step is not a separate budget, so it is not a miss; it is told here because the figure of the chain,
+not of the row, is what a page pays. The chain as a whole is at 37.2 ms
+against 70, leaving about 33 ms of the 70 for orientation, allocation and the pipeline's own copying.
+
+**How much margin there is.** The final host is fast. On the first host `rotate` met its target by only 10 % (6.28 against 7)
+and row 03 by 7 % (3.71 against 4); on a machine slower than that host these two are the first to miss, and the chain,
+at 53.6 ms there, would still be inside its 70.
+
+**What this does and does not show.** The page is rendered text (real glyph outlines, Liberation, DejaVu and Carlito,
+drawn by FreeType), not a scan, so the figures say nothing about the cost on a noisy photograph, where there would be
+more ink pixels and rows 07, 09, 10 and 13 would cost more. The ink (the pixels at or below Otsu's level, 144) is 11 % of
+the page. Single runs of the same binary vary by 5 to 25 % on this machine, which is why each row is five rounds (one
+earlier run measured `rotate` at 11.7 and `gaussian_blur` at 34 ms per megapixel in a busy minute, and is not used).
+
 ## Defined, waiting for their crate
 
 Each row names what will be measured, when, and where the target comes from. **No target is invented here.**
@@ -206,7 +353,7 @@ derivation, in the first change that adds the benchmark, before the first measur
 | ID | Crate | What is measured | From | Target |
 |---|---|---|---|---|
 | B-simd-NN (one per kernel) | `wanjiru-simd` | scalar time, vector time, speed-up | Phase 2 | at least 2x faster than scalar on the reference machine, or the kernel is deleted (contract) |
-| B-imgproc-01 to B-imgproc-15 | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per pixel | Phase 2 | set on 2026-12-13, before any operation was written: see *Phase 2: image operations* |
+| B-imgproc-01 to B-imgproc-15 | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per pixel | Phase 2 | set on 2026-12-13, before any operation was written, and measured (R4): see *Phase 2: image operations* |
 | B-codecs-01 | `wanjiru-codecs` | decode time and peak memory per format at 12 megapixels | Phase 2 | set before the first measurement; the memory limit is enforced by the worker, not assumed |
 | B-pdf-01 | `wanjiru-pdf` | rasterisation time per page at 200 and 300 dpi; peak memory | Phase 2 | set before the first measurement |
 | B-worker-01 | `wanjiru-worker` | start-up time; per-job round-trip overhead | Phase 2 | set before the first measurement |

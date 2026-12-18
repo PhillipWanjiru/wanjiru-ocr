@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Layer | L0 Foundation (may depend on the standard library only; no I/O, no globals) |
-| Status | Implemented in Phase 1 (evaluation subset); deterministic exp/log/tanh and fixed point arrive in Phase 10. |
+| Status | Implemented in Phase 1 (evaluation subset); sine, cosine and arctangent added in Phase 2 for the image operations; deterministic log/tanh and fixed point arrive in Phase 10. |
 | First working code | Phase 1 |
 | Unsafe zone | no |
 
@@ -11,7 +11,7 @@ This file is the contract of the crate. A change to the public API, an invariant
 
 ## Purpose
 
-Own implementations of every numeric routine whose result must not depend on the platform: edit distance, descriptive statistics and exact interval methods, compensated and fixed-tree summation, a seeded random generator, SHA-256, and an exponential function built from basic IEEE operations only. This is the foundation of determinism tiers 1 and 2 (ADR-005).
+Own implementations of every numeric routine whose result must not depend on the platform: edit distance, descriptive statistics and exact interval methods, compensated and fixed-tree summation, a seeded random generator, SHA-256, and an exponential function, a sine and cosine and an arctangent built from basic IEEE operations only. This is the foundation of determinism tiers 1 and 2 (ADR-005).
 
 ## Public API
 
@@ -23,6 +23,7 @@ Implemented in this phase and described in the crate documentation; the list is 
 - `rng::{SplitMix64, Rng}`: xoshiro256** seeded by SplitMix64, with `next_u64`, `next_f64` and unbiased bounded integers (`below`).
 - `digest::{Sha256, sha256, sha256_hex, to_hex}`.
 - `special::{exp, normal_pdf, normal_cdf, normal_quantile}`, without the platform's maths library.
+- `trig::{sin_cos, atan}` and `trig::SIN_COS_MAX_ARGUMENT` (10^6): sine and cosine by Cody-Waite reduction with three 33-bit pieces of pi/2 and a Taylor series, arctangent by the addition formula against a table of `atan(k/8)`; NaN outside the stated argument range.
 
 ## Invariants
 
@@ -37,6 +38,7 @@ What the crate is checked against, independently of its own tests:
 
 - `sha256` agrees with `hashlib` on 140 inputs: every length from 0 to 130 bytes, which covers the padding and block boundaries, and nine longer ones.
 - `exp` is within 2 ulp of a 50-digit `decimal` reference on at least 1,900 arguments; the test prints the worst error.
+- `sin_cos` is within 1 ulp of a 90-digit `decimal` reference (Machin's pi, Taylor series) on 1,676 arguments, among them random values in [-8, 8] and [-10^5, 10^5], tiny values, and the doubles on both sides of k pi/2 for k up to 63,661 (the hard cases of the reduction); `atan` is within 1 ulp on 1,811 arguments including the full range of exponents. The tests print the worst error.
 - `normal_cdf` agrees with SciPy to a relative 3e-14 (left tail) or an absolute 1e-15 on at least 2,000 arguments, `normal_quantile` to a relative 1e-11 on at least 1,000.
 - `binomial_cdf` and `binomial_sf` agree with SciPy to a relative 1e-9, `clopper_pearson` with SciPy's beta quantiles to 1e-9, on 1,500 cases each; `quantile_rank_interval` returns the same integer ranks as the reference on 180 cases.
 - `levenshtein` equals `levenshtein_dp` on 100,000 random pairs (unit test, lengths above 64 and 128 included), and both equal an independent Python dynamic programme on at least 450 pairs.

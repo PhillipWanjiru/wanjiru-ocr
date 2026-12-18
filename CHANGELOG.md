@@ -7,8 +7,14 @@ once it has a release; until then every `0.x` version may change anything.
 
 ### Added (Phase 2, in progress: see the page)
 
-- `wanjiru-imgproc`: the image buffer (`Image`, 8-bit grey and RGB, checked sizes) and EXIF orientation with its
-  eight transforms, applied once and recorded in the transform chain.
+- `wanjiru-imgproc`: the image buffer (`Image`, 8-bit grey and RGB, checked sizes), EXIF orientation with its
+  eight transforms, applied once and recorded in the transform chain, and the operations of the page chain, all
+  bit-exact on every platform: colour to grey, resizing (Pillow's fixed-point filters), Gaussian and box blur,
+  erosion, dilation, opening and closing, Otsu and Sauvola binarisation, illumination flattening, connected
+  components with deterministic labels, the exact distance transform, rotation by any angle, skew estimation (within
+  0.02 degrees on the 50 rendered pages of text, against a goal of 0.05) and page-quality measures with flags.
+- `wanjiru-math`: sine, cosine and arctangent (`trig`) without the platform's maths library, within 1 ulp of a
+  90-digit reference.
 - `wanjiru-codecs`: format sniffing, decoding limits (pixels, memory, frames, expansion ratio, structure, time) in
   one `Budget` that every allocation goes through, an EXIF reader, CRC-32 and Adler-32, a DEFLATE/zlib inflater
   that accepts and rejects exactly what zlib does, and a PNG decoder (all colour types and depths, Adam7,
@@ -30,6 +36,16 @@ once it has a release; until then every `0.x` version may change anything.
   format (699 files, 729 frames) with libtiff, through Pillow and ImageMagick, and tifffile as witnesses, and 236
   files written by libtiff itself; 789 hostile files (581 of them TIFF); damage fuzzing of every valid PNG, of six
   JPEG files and of nineteen TIFF files, and 28,800 damaged TIFF directories.
+- Oracles for the image operations (`tools/oracles/make_imgproc_vectors.py`): 884 committed vectors whose expected
+  bytes come from Pillow, NumPy and brute-force definitions and are confirmed by SciPy, OpenCV and scikit-image,
+  compared bit for bit; a corpus of 163 pages of real glyphs (Liberation, DejaVu, Carlito, drawn by FreeType, turned
+  by known angles by rotating the outlines, degraded in known ways) with its manifest and `--check`; and
+  platform-independence goldens (one digest per measurement of every page, and a line per result of every
+  operation on synthetic pages). The rotation's fast loop is tested against its definition on 2,000 random cases.
+- The image-operation budgets of `docs/budgets.md`, set before the operations existed, are measured
+  (`cargo run --release -p wanjiru-codecs --example imgproc_budgets`): every time target is met, the page chain
+  takes 37 ms against 70. The first measurement missed on rotation (36 ms per megapixel against 7); the rewrite that
+  fixed it gives the same bytes and is told in full there.
 - `tools/oracles/mutate.py` and planted faults in the decoders (63 in PNG, 737 in JPEG, 1,218 in TIFF), all caught
   by the tests or proven unable to change behaviour (`docs/lab`).
 - ADR-012 (in-house safe decoders checked against reference decoders), proposed.
@@ -78,4 +94,8 @@ once it has a release; until then every `0.x` version may change anything.
 ### Known problems
 
 - The DocIR budget `B-docir-01` is missed: 23.6 ms against a target below 20 ms (`docs/budgets.md`).
+- The memory budget `B-imgproc-07` (Sauvola) is missed by 0.1 %: 16.016 bytes per pixel against 16, from the border
+  row and column of its two integral images (`docs/budgets.md`).
+- The skew confidence and the quality thresholds of `wanjiru-imgproc` are calibrated on rendered pages only; nothing
+  has been measured on a real scan or a phone photograph.
 - There is no OCR, no model and no real document in the repository.

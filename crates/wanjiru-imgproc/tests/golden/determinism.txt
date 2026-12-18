@@ -1,0 +1,78 @@
+skew letter turned -12.0: Skew { angle_degrees: -11.991732552144816, confidence: 0.5895260466389605, peak_ratio: 1.2947630233194802 }
+skew letter turned -7.0: Skew { angle_degrees: -7.006917308041743, confidence: 0.7505504576126172, peak_ratio: 1.3752752288063086 }
+skew letter turned -2.5: Skew { angle_degrees: -2.494835422364387, confidence: 0.911362632154372, peak_ratio: 1.455681316077186 }
+skew letter turned -0.3: Skew { angle_degrees: -0.27626279046343916, confidence: 0.876260622995841, peak_ratio: 1.4381303114979205 }
+skew letter turned 0.0: Skew { angle_degrees: -0.00017906734425143298, confidence: 1.0, peak_ratio: 1.5772443554399465 }
+skew letter turned 0.05: Skew { angle_degrees: 0.10233987663738811, confidence: 0.942940496341115, peak_ratio: 1.4714702481705575 }
+skew letter turned 1.1: Skew { angle_degrees: 1.0968034570035687, confidence: 0.9648860429190496, peak_ratio: 1.4824430214595248 }
+skew letter turned 4.2: Skew { angle_degrees: 4.196659438260108, confidence: 0.8562154619801476, peak_ratio: 1.4281077309900738 }
+skew letter turned 9.9: Skew { angle_degrees: 9.89311507672109, confidence: 0.6967360598895129, peak_ratio: 1.3483680299447565 }
+skew letter turned 14.0: Skew { angle_degrees: 13.96575211302481, confidence: 0.6244921992552728, peak_ratio: 1.3122460996276364 }
+skew tall turned 3.3: Skew { angle_degrees: 3.2695920711950635, confidence: 0.3438978841270348, peak_ratio: 1.1719489420635174 }
+skew noisy turned -5: Skew { angle_degrees: -4.997394366968009, confidence: 0.8012319720258616, peak_ratio: 1.4006159860129308 }
+skew binary turned 4.2: Skew { angle_degrees: 4.195791049825016, confidence: 0.8533850502668439, peak_ratio: 1.426692525133422 }
+assess clean: Quality { ink_fraction: 0.16541883680555555, paper_level: 244.0, ink_level: 28.0, contrast: 0.8470588235294118, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.3039027127266642, noise_sigma: 0.0, unevenness: 0.0, text_height: 10.0, flags: Flags(0), score: 0.5 }
+assess blur 1.0: Quality { ink_fraction: 0.2700466579861111, paper_level: 243.0, ink_level: 139.0, contrast: 0.40784313725490196, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.8930568623653994, noise_sigma: 0.24710036975093363, unevenness: 0.0, text_height: 12.0, flags: Flags(0), score: 0.75 }
+assess blur 2.5: Quality { ink_fraction: 0.33109085648148145, paper_level: 230.0, ink_level: 176.0, contrast: 0.21176470588235294, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 2.1029126907119235, noise_sigma: 0.24710036975093363, unevenness: 0.012295081967213115, text_height: 13.0, flags: Flags(10), score: 0.06934807806291188 }
+assess noise 12: Quality { ink_fraction: 0.16541883680555555, paper_level: 244.0, ink_level: 28.0, contrast: 0.8470588235294118, black_clipped: 0.0, white_clipped: 0.06891999421296297, blur_sigma: 0.3039027127266642, noise_sigma: 7.660111462278943, unevenness: 0.0, text_height: 10.0, flags: Flags(0), score: 0.5 }
+assess noise 40: Quality { ink_fraction: 0.16541883680555555, paper_level: 244.0, ink_level: 28.0, contrast: 0.8470588235294118, black_clipped: 0.026557074652777776, white_clipped: 0.3096788194444444, blur_sigma: 0.3039027127266642, noise_sigma: 21.250631798580294, unevenness: 0.0, text_height: 10.0, flags: Flags(16), score: 0.46924950342675537 }
+assess faint 25%: Quality { ink_fraction: 0.16541883680555555, paper_level: 157.0, ink_level: 103.0, contrast: 0.21176470588235294, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.3039027127266642, noise_sigma: 0.0, unevenness: 0.0, text_height: 10.0, flags: Flags(2), score: 0.31932773109243695 }
+assess uneven 350: Quality { ink_fraction: 0.16541883680555555, paper_level: 202.0, ink_level: 23.0, contrast: 0.7019607843137254, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.3039027127266642, noise_sigma: 0.0, unevenness: 0.24568965517241378, text_height: 10.0, flags: Flags(0), score: 0.5 }
+assess uneven 700: Quality { ink_fraction: 0.1922923900462963, paper_level: 161.0, ink_level: 19.0, contrast: 0.5568627450980392, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.3039027127266642, noise_sigma: 0.24710036975093363, unevenness: 0.5181818181818182, text_height: 10.0, flags: Flags(32), score: 0.0 }
+assess small: Quality { ink_fraction: 0.2771875, paper_level: 244.0, ink_level: 136.0, contrast: 0.4235294117647059, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.7230688694943612, noise_sigma: 8.89561331103361, unevenness: 0.0, text_height: 5.0, flags: Flags(64), score: 0.0 }
+assess blank: Quality { ink_fraction: 0.0, paper_level: 240.0, ink_level: 240.0, contrast: 0.0, black_clipped: 0.0, white_clipped: 0.0, blur_sigma: 0.0, noise_sigma: 0.0, unevenness: 0.0, text_height: 0.0, flags: Flags(1), score: 0.0 }
+assess black: Quality { ink_fraction: 1.0, paper_level: 0.0, ink_level: 0.0, contrast: 0.0, black_clipped: 1.0, white_clipped: 0.0, blur_sigma: 0.0, noise_sigma: 0.0, unevenness: 0.0, text_height: 0.0, flags: Flags(1), score: 0.0 }
+flatten clean block 16: 384x288 961ce6f1274016b3213b0cd528c3ce995a4d8de4a2b3fb52ce73ae8098a72f83
+flatten clean block 32: 384x288 961ce6f1274016b3213b0cd528c3ce995a4d8de4a2b3fb52ce73ae8098a72f83
+flatten clean block 64: 384x288 961ce6f1274016b3213b0cd528c3ce995a4d8de4a2b3fb52ce73ae8098a72f83
+flatten faint 25% block 16: 384x288 e00607885e18d21ee5aa20fe4f595495fbaa3c2bbca1b661ba415e16959afbb1
+flatten faint 25% block 32: 384x288 e00607885e18d21ee5aa20fe4f595495fbaa3c2bbca1b661ba415e16959afbb1
+flatten faint 25% block 64: 384x288 e00607885e18d21ee5aa20fe4f595495fbaa3c2bbca1b661ba415e16959afbb1
+flatten uneven 350 block 16: 384x288 84ce5aae7cf61c4218e8a2193f3f0518fb480c8146c8e487236b31f1938f646b
+flatten uneven 350 block 32: 384x288 33bfe00e280cc073ae309d48ef678e7e0fce4202153021c659a9fb78b675529e
+flatten uneven 350 block 64: 384x288 4ae35eedea007360b9ab8c26d5ad3bdc940d2b171424630c303e2359f70fc88c
+flatten uneven 700 block 16: 384x288 e123fb67902ceaeb236cbe42158b7be91598898fe3cbc6bdb25545b7830a8ff9
+flatten uneven 700 block 32: 384x288 ef4f2dcc3a041ddb696364b012502f0428e93fd56a83ccfcbd3c0850d8a782af
+flatten uneven 700 block 64: 384x288 d05ebffa886e536f15e0f56d8cf6f2b83d498ac1e1061a48058a39b3d63fd2c1
+gaussian 1.7: 384x288 7c0660c5a4399b02dc31cdea96b37da4fd9f61271661bf2bfa3a28c5080a4d9a
+gaussian 6.0 tall: 200x400 c0f20ab4000f85795a0ea269dfc1957e8d3b715021d7a5a1f1d8da81e037b4d8
+box 7x5: 384x288 d11d067f2f4ea49d6373df95ba5294b1c7d505e5af5b29baa20ff4f52997485a
+erode 3x1: 384x288 b25ea59e0c057729df35a188fe7172112d01d4b3c96999d3599a7824cb73671f
+erode 1x3: 384x288 64ed0b878e4e5d9d6e3e89d29e8061f03a0a8075c678e3a27b5f5e3e60b61705
+erode 2x2: 384x288 060029c83b2b3b42f24b70402e93dcf7a527855a0375e74b9e124cef4ece45a8
+erode 5x3: 384x288 5babfa4838b5af501a0ec3809d6cbcc62d00e3fd64359f48557b557108e57a9a
+erode 12x12: 384x288 83b027d383006ab643a4f696180d5af9fc6d3b4fd878054a2067f00bce0dc22e
+erode 4x4 turned: 415x330 0c7679779daa8d44068d5cec12f3922a33875581a1f0f4b03094c58180078680
+dilate 3x1: 384x288 f846113a8dc1b09c2383bd91cbedd03542ddb52bf8eaec2acc1dc90aad8c3c2c
+dilate 1x3: 384x288 cff9f4f348e9b9c7ef1a4deb4a80583a056f1c55b7603e62905b6c8bc635531c
+dilate 2x2: 384x288 bbbbe7017b232469912bd05ff47822cf5db90538991b19b54348a29692966514
+dilate 5x3: 384x288 4280b24fe7fde792fd8cd695a94109c8146a8b59750cdc4a44aaa1e531231ed8
+dilate 12x12: 384x288 73f3bb8858f10006340f0351e923258d27831ae804312f5304b8e1f80b015953
+dilate 4x4 turned: 415x330 31a19588687d320809940b7577341cbc6ade56d3c84e0bfd0fb3f3b7ce336840
+open 3x1: 384x288 e2ce6d0c23b10f06b31a73ccdf9968d1e1deb67e0d407468814707cc6ae34759
+open 1x3: 384x288 660b662d8e9a2644eee303d9f7f483b5b1409a5ee1b7fc1cd826f2936d575126
+open 2x2: 384x288 7c232c51e59d5b02d0026ae618486f75f8be966fbc07620c862c5862a466b7f0
+open 5x3: 384x288 0e30487d549fe0cf65ef7640b9add0811f785b9a602e50624e12d2193fa96438
+open 12x12: 384x288 4723d5c60f5d8586daa56f20d7025ea2a8338e0e8070ba35c5583eed0187b659
+open 4x4 turned: 415x330 ee323e61c4d4f86f6fd4dcda27cfeeba4ab13cddcea63200ae8893dc71e44240
+close 3x1: 384x288 995f2ffe9424033b264ccbd09f5691dfc6e352b6930ff7801aca8387d8968711
+close 1x3: 384x288 48388d9911c86e0bb5a85c6948e9ff8b01563daa35ad75c4e30f604e9840dd76
+close 2x2: 384x288 94ca81a10c6428f7d7ca5eb2e19739237731f4f3afe1f55d852f10d9ee17958d
+close 5x3: 384x288 ef7287402dfe0fa849bb323e73ca02911fc415cef53f8baf6bdfd65cf496da35
+close 12x12: 384x288 570b3cc67f50cd4daa37ae98e2f72198b0484975d63777abe8c02940c4507ce6
+close 4x4 turned: 415x330 cf0fb567419d79740d6cfec1f732652b86b3c2b8e1e83c4e038572bc2d79f042
+close 5x3 of eroded 3x1: 384x288 ca65ad26ada620caedb5b4079657864eeb3f98c7a2b393f17964436e12a329a2
+close 4x4 of eroded 2x2 turned: 415x330 015cc25f42cd659848692012d5a1b61da113f483e9485d262dd6ae1853098db3
+open 5x3 of dilated 3x1: 384x288 321a69d81583717784496e86da3db504fb2eb2bfcd484f42eb878d801e67dab4
+otsu turned: 154
+threshold turned: 415x330 267770806154d3b0c84cf71a6d256e8823343a8930c203835a60c9d68e3a9184
+sauvola 31: 384x288 0921a1296cb35f6b5431e29958c44ab7b35cc3da66000da23d53205e2dd73876
+components turned 4: count 594 labels 85a5788633d39ef765a1cecb76cf08581bc72afb955feda7aa8c496eacbd097a
+components turned 8: count 594 labels 85a5788633d39ef765a1cecb76cf08581bc72afb955feda7aa8c496eacbd097a
+components speckled 4: count 2361 labels ffd2021c1866e6bc05c04a47b639fbe6c2cde824d40ed7b55c3a3e6712e781ac
+components speckled 8: count 2074 labels af41bee3b8b3d1e1c81dc2b92154f20ea1018a672dbef6cde2429315f58fc1ef
+distance: max 5 268371998bb9dab911c56fce0185d5d1315453d429428148dd4f8cd7c06e1b7c
+resize box: half 192x144 854ed87c84681032c926515c5c850ad3d6c2cce3b3af6cfe050c625bac4f7e10 big 577x433 1cfda929952ee566f2c54763a487f48586d46aa0f58eb0786f0282231b707076
+resize bilinear: half 192x144 733ab8443f2c5181ddf6d48af7b8c0b279191502a272d4c8064f8177cd49229e big 577x433 cad595fafc94a99996c6e9106cea08c3af7e3769f3521251bc58855a9e22e565
+resize bicubic: half 192x144 e03c6ddfbec54d86a89dc77380756ce58f38c5ddf0518373ff5b9d8fef660de8 big 577x433 9b9598447c3f9b654b5bafeaf4c538c215ef172f2d83b763a89a8ad05202a67f
+rotate keep -3.7: 384x288 6d3dd7f510aaadfcf81b742ea94690535370a2e28178fa979ad89bdf65d21825

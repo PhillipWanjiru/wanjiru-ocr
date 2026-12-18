@@ -2,8 +2,8 @@
 //!
 //! Own implementations of every numeric routine whose result must not depend on the platform:
 //! edit distance, descriptive statistics and exact interval methods, compensated and fixed-tree
-//! summation, a seeded random generator, SHA-256, and an exponential function built from basic IEEE
-//! operations only (determinism tiers 1 and 2, ADR-005).
+//! summation, a seeded random generator, SHA-256, and an exponential function, a sine and cosine and an
+//! arctangent built from basic IEEE operations only (determinism tiers 1 and 2, ADR-005).
 //!
 //! # Determinism rule
 //!
@@ -20,3 +20,4 @@ pub mod rng;
 pub mod special;
 pub mod stats;
 pub mod summation;
+pub mod trig;

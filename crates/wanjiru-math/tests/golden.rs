@@ -10,6 +10,7 @@ use wanjiru_math::rng::Rng;
 use wanjiru_math::special::{exp, normal_cdf, normal_quantile};
 use wanjiru_math::stats::{binomial_cdf, binomial_sf, clopper_pearson, quantile_rank_interval};
 use wanjiru_math::summation::neumaier_sum;
+use wanjiru_math::trig::{atan, sin_cos};
 
 fn float(bits: &str) -> f64 {
     f64::from_bits(u64::from_str_radix(bits, 16).expect("16 hex digits"))
@@ -58,6 +59,46 @@ fn exp_is_within_two_ulp_of_the_correctly_rounded_value() {
     }
     assert!(n >= 1900, "records read: {n}");
     println!("exp: worst error {worst} ulp over {n} arguments");
+}
+
+#[test]
+fn sin_and_cos_are_within_one_ulp_of_the_correctly_rounded_value() {
+    let (mut worst_sin, mut worst_cos, mut n) = (0_u64, 0_u64, 0);
+    for r in records(include_str!("golden/sin_cos.txt")) {
+        let (x, want_sin, want_cos) = (float(r[0]), float(r[1]), float(r[2]));
+        let (s, c) = sin_cos(x);
+        let (us, uc) = (
+            s.to_bits().abs_diff(want_sin.to_bits()),
+            c.to_bits().abs_diff(want_cos.to_bits()),
+        );
+        worst_sin = worst_sin.max(us);
+        worst_cos = worst_cos.max(uc);
+        assert!(us <= 1, "sin({x:e}) = {s:e}, want {want_sin:e} ({us} ulp)");
+        assert!(uc <= 1, "cos({x:e}) = {c:e}, want {want_cos:e} ({uc} ulp)");
+        n += 1;
+    }
+    assert!(n >= 1600, "records read: {n}");
+    println!(
+        "sin_cos: worst error {worst_sin} ulp (sin) and {worst_cos} ulp (cos) over {n} arguments"
+    );
+}
+
+#[test]
+fn atan_is_within_one_ulp_of_the_correctly_rounded_value() {
+    let (mut worst, mut n) = (0_u64, 0);
+    for r in records(include_str!("golden/atan.txt")) {
+        let (x, want) = (float(r[0]), float(r[1]));
+        let got = atan(x);
+        let ulps = got.to_bits().abs_diff(want.to_bits());
+        worst = worst.max(ulps);
+        assert!(
+            ulps <= 1,
+            "atan({x:e}) = {got:e}, want {want:e} ({ulps} ulp)"
+        );
+        n += 1;
+    }
+    assert!(n >= 1800, "records read: {n}");
+    println!("atan: worst error {worst} ulp over {n} arguments");
 }
 
 #[test]

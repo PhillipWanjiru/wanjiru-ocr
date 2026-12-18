@@ -46,11 +46,13 @@ What the crate is checked against, independently of its own tests:
 - `tests/corpora/evil`: 789 hostile files with the outcome the format specification demands, written by tools/oracles/make_evil_corpus.py (decompression bombs, lying headers, truncation, bad checksums, impossible palettes and Huffman tables, unknown critical chunks, structure floods, scan and marker floods; for TIFF, broken chains and directories, every photometric value, the edges of the grammar of every compression, and limits on tiles, memory and expansion met to the byte); every one must fail with its code, or decode with its warning, inside its limits.
 - Damage fuzzing: every valid PNG is truncated at every byte and damaged thousands of ways with its checksums repaired, six JPEG files (sequential, progressive with refinement, restart intervals, long codes) and nineteen TIFF files (every scheme, tiles, planes, palettes, alpha, several frames, a broken chain) are cut at every byte and have every byte flipped three ways, the directories of 600 small TIFF files are rewritten in 28,800 ways, and 4,000 random strings follow a valid TIFF header; the decoder must answer with a picture or a code, within three to five seconds, never a panic.
 - Planted faults: tools/oracles/mutate.py with the lists in tools/oracles/faults (63 in the PNG decoder, 737 in the JPEG decoder, 1,218 in the TIFF decoder); every behaviour-changing fault must be caught by the tests above, and a fault that cannot change behaviour is declared equivalent in the list, with its reason. The runner edits sources in place, so a campaign runs on a scratch copy of the tree.
+- The page corpora of `wanjiru-imgproc` live here, because the pages are PNG files that this crate's decoder reads first: `tests/corpora/glyphs` (163 pages of real glyphs, drawn by `tools/oracles/make_glyph_corpus.py` and checked by its `--check` against a manifest of sizes and SHA-256) and `tests/imgproc_corpus.rs` (twelve tests: skew, quality, illumination, and a digest of every measurement of every page compared on every platform). The contract of `wanjiru-imgproc` says what they show and do not show.
 - Planned in this phase: cargo-fuzz targets per format.
 
 ## Budget
 
 - Entries in docs/budgets.md: decode time and peak memory per format at 12 megapixels; the memory limit is enforced by `Budget` inside the decoder and again by the worker process, not assumed.
+- `examples/imgproc_budgets.rs` measures `B-imgproc-01` to `B-imgproc-15` (the image operations of `wanjiru-imgproc`; the example is here because it reads the corpus page through this crate's PNG decoder).
 
 ## Unsafe policy
 

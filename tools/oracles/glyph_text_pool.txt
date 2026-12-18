@@ -1,0 +1,247 @@
+The same scripted tasks on every tool, so the scores can be compared.
+Manifests are canonical JSON and are hashed and signed in that form.
+Raw scores from recognisers are not probabilities, and they drift when a model is retrained.
+Not part of the blueprint's initial set of ten.
+Mutation testing finds only the faults it plants.
+The simulations use invented populations.
+Simpler, but has no express patent grant.
+Behaviour on files from real scanners and phones.
+Age, gender, education, income, technical skill, favourite apps, and a stock-photo face.
+Nothing here is a claim about accuracy.
+It never supports a hypothesis on its own.
+The golden set and every fixture must be collectable and publishable without harming anybody.
+One researcher asks; a second person takes notes if there is one.
+Quotations are anonymised and checked for anything that identifies a person or a company.
+Described in the crate documentation; the list is the contract.
+The YAML reader crashed (stack overflow) on a contract with very deep nesting.
+Retraining a model means refitting and re-certifying its calibrator.
+A cancelled or over-budget run returns promptly with a stable code and releases all memory.
+Inter-process transfer of image data has a cost.
+A real identity document never enters any repository.
+Read the first paragraph of the consent form aloud and ask whether the recording can start.
+The subset is slower than the platform functions would be.
+Deeply indented block mappings and sequences recurse the same way.
+Geometry only in the final, processed frame.
+AGPL, or GPL with a commercial licence.
+Its text enters DocIR only if the optical verifier supports it.
+Table cells tile the table region without overlap.
+This is why the studentised interval is the default.
+Rust crates, and that is why they found things the unit tests missed.
+A very long single line, or a very large file, is still read whole into memory.
+The Python result converts to canonical DocIR JSON identical to the Rust one.
+Calibration data and evaluation data are disjoint by document.
+Every other crate is a source-level interface and may change between versions.
+Nothing is public here that is not documented, tested and covered by the semver check.
+The one crate that applications, bindings and the desktop app are allowed to depend on.
+Each has an independent oracle (the contracts list them).
+A single-symbol code-length code accepted.
+One stable surface serves every language; it can be versioned and tested on its own.
+A bespoke runtime is a multi-year liability if it is started early.
+Gate verdicts and report hashes are identical on every machine.
+The sandbox is not the reference machine.
+When we quote you, we remove anything that could identify you, your employer or your customers.
+A Rust ABI between components (dynamic Rust plug-ins).
+A library earns its place by being embedded.
+A decoder is the first code an attacker's bytes reach.
+Clean the notes the same day, while the tone is still remembered.
+We are interested in your experience, not in testing you.
+Canonical JSON is bulkier than a binary form.
+A job statement describes a situation and a result, not a feature.
+Adding a baseline changes no other number (the paired comparison has its own stream).
+The RFC vector is now a unit test, and the Node comparison is the committed golden file.
+Strict where the data is gone, lenient where the pixels are known.
+The checker and the documents agree, and the exceptions are visible, not silent.
+Think of the last time you had a pile of documents to get into the system.
+PNG, JPEG, TIFF and WebP, and a PDF reader.
+Random streams are specified by the algorithm, not by a library version.
+Calibration data cannot be obtained for key classes.
+Runtime binding, the C ABI, and the process sandbox.
+Render DocIR into the formats other tools expect.
+Implemented in this phase and described in the crate documentation; the list is the contract.
+The determinism tier a back end claims is the one its tests prove, no more.
+An attention decoder or a document vision-language model has an implicit language model.
+It says only that the plan is not in trouble here.
+The character map is part of the model package; the code never hard-codes an alphabet.
+The ADRs cite a design blueprint that is not in this repository.
+Reports contain no timestamps, host names or paths.
+Count problems by heuristic and by tool.
+Summation order is fixed by the function, never by the scheduler.
+Eight to twelve interviews across four roles is a small number, and the plan does not hide it.
+Mark each observation said, seen or inferred.
+The memory reservation for the output picture.
+Give the evidence you have and say plainly what you do not.
+Beam search with an unbounded beam equals exhaustive search on toy problems.
+The intervals are wide, and the report says so with numbers.
+It also keeps the library out of exactly those products.
+Rectification round trip on synthetic curved lines.
+Each is testable and numbered, and each tells which question or observation would show it wrong.
+It is not a feature comparison, a market study, or a claim about any product's accuracy.
+No hidden global state; threads are provided by the caller.
+Raw softmax confidences with hand-picked thresholds.
+Memory safety is the default for the large majority of the code.
+An attention decoder or a VLM as the primary reader.
+The file is checked before anything is allocated.
+Ensembles or dropout variance as the confidence.
+Rust tests need neither Python nor Node.
+Anything about accuracy, speed on a real workload, or price.
+The contracts state those limits; nothing above them is promised.
+A rule that lives in a document erodes.
+Constraints produce evidence and may re-rank hypotheses; they never rewrite recognised text.
+A field that is absent or sent to review is not accepted; it is counted, never dropped.
+Saying no, or stopping, has no consequences of any kind for you.
+Trust, and a plain answer to a security questionnaire.
+A business customer does not need a confidence.
+It says where people are likely to stumble, not how often they do.
+Write the one-paragraph summary and the five most surprising things.
+Reading order is a permutation of the input regions.
+It may exist for research, labelled as such.
+This plan is how those hypotheses get tested or thrown away.
+A crash report that the user previews and sends by hand is compatible with this decision.
+Choosing (b) changes the contracts of three crates, once, before any of them has code.
+Allow same-layer dependencies in general, forbidding only cycles.
+The error taxonomy gained no new code.
+Every operation reports the transform it applied so that DocIR provenance stays exact.
+The research notes where people spend time on them.
+The evaluation harness decides whether the engine meets its contracts.
+How many people use the product, how often, or for how long.
+A calibrator ships inside the model package it was fitted for.
+Internal crates are never re-exported wholesale.
+Interviews tell what people say and remember; inquiries show what they do.
+An insight is a statement that survived contact with participants.
+You can skip any question, stop at any time, and ask us to stop recording.
+The oracle and the implementation share an author.
+Does this work personally, in the evenings, and is also the one who decides what is bought.
+Anything about a tool's features that it did not show during the eight tasks.
+The hard-negative set and the independence measurement cost effort.
+No input makes a decoder panic or run past its deadline by more than one row or block.
+A hypothesis is a statement nobody has tested.
+Revise the personas, jobs, journey and metrics.
+Geometry is stored in source pixels together with invertible transform chains.
+Every polygon returned is simple (non-self-intersecting) and has at least three vertices.
+Tell me about your job and what a normal week looks like.
+The engine is local-first and the default is that nothing is reported.
+CMYK arrives with the PDF reader, with the CMYK JPEG files, where it is needed.
+A third kind of same-layer dependency appears, or the list of exceptions grows beyond these six.
+A palette longer than its depth allows.
+If the status is Proposed, say here what turns it into Accepted.
+Tick each box that you agree to, and sign.
+No kernel reads or writes outside its slices; lengths are checked once at the safe boundary.
+The engine owns the only thread pool; stages receive slices of the budget.
+No panic crosses the boundary; every entry point catches unwinds and returns an error code.
+Between two messages the sandbox was reclaimed.
+Eight people who all finished do not show that nine in ten will.
+Determinism guarantees are limited to what the runtime documents and what the tests prove.
+A moderated usability test, an interview, a contextual inquiry.
+The first reaction to the project is not evidence of need.
+The worker has no network access and can touch only the file descriptors it is handed.
+Use the platform's maths library and compare with tolerances.
+Request size, rate and concurrency are limited.
+Fax data that is damaged is refused, where libtiff goes on.
+A research plan is worth its cost if something would be done differently because of it.
+A fast start and broad hardware reach.
+A model's licence can differ from the code's.
+Seventeen faults are declared equivalent, each with its reason in the list.
+Every dependency is code the owner did not write and will have to trust, update and defend.
+The header and the exported symbols match exactly; a CI test fails on any difference.
+An entry with an empty line is not finished.
+The output formats (hOCR, ALTO, PAGE, a PDF text layer) each lose something.
+I am interested in how you actually work, including the messy parts.
+Models are trained in PyTorch and exported to ONNX.
+A planted-fault run changes the source in place and restores it afterwards.
+Tell me about a time a wrong number got through.
+It is a client of the library like any other.
+A field accepted for automatic processing carries every check that applies to its kind.
+That veto is the seed of the verifier.
+Leave the sheet empty until the tool has been used.
+ECE, Brier and reliability bins against an offline reference implementation.
+The protocol is versioned, length-prefixed and fuzzed; a malformed frame ends the session.
+The GIL is released during processing.
+The runner edits sources in place, so a campaign runs on a scratch copy of the tree.
+You can change your mind after the session.
+File-level copyleft keeps improvements to a file open and is a fair compromise.
+Read each tool's terms before signing up.
+DocIR stays canonical; every format is a lossy view and says what it drops.
+Structs are versioned by a leading size field; old callers keep working.
+There are two families of line readers.
+A target platform cannot run Rust, or a certification regime demands C.
+End-to-end golden outputs per determinism tier (hash comparison).
+A persona is a way to keep one kind of person in mind while deciding.
+Dense inverses prove inaccurate in practice.
+The policy blocks essential performance work repeatedly.
+Schema validation of hOCR, ALTO and PAGE output with the published XSDs.
+Time to a competitive baseline matters.
+Synthetic maps with known polygons (post-processing is exact on them).
+A native Rust back end for the recogniser and detector operator subset is developed later.
+The table of (colour type, depth) pairs.
+Desktop first, engine inside the application.
+Synthetic layouts with known structure.
+The run is deterministic, so the table is exactly reproducible.
+Runtime threading must be integrated into the engine's thread budget.
+What is decided, in numbered statements that a reviewer can check against the repository.
+Every document class needs calibration data in addition to test data, which is a real cost.
+They agree with the references on the inputs tried.
+Frames are zero-sized types; mixing frames is a compile error, not a runtime check.
+That helps on degraded text, and it is also how a reader silently rewrites what it sees.
+There is no OCR, no model and no real document in the repository.
+About eighty faults survived their first run.
+Language-model scores against an offline reference implementation.
+Two ways to run the same decode (in the process, in the worker) must agree.
+Observable triggers that reopen the question.
+Signature test vectors; manifest schema fixtures.
+Where the two disagree, record the disagreement as its own insight.
+Two of them were not tests that were missing.
+All networks run behind one trait so that the engine never names a back end.
+None of it says anything about how well the engine reads a document, because there is no engine.
+Every format documents the DocIR fields it cannot represent.
+GPL, AGPL and LGPL are excluded by omission.
+Anything about people who are not in the research.
+Each real alternative, and the reason it lost.
+The channel now advances once per near miss.
+Anyone, including a competitor, may embed the code.
+A result is evidence, so two programs must be able to agree on its bytes and its hash.
+This file is the contract of the crate.
+Embedding constraints forbid worker processes.
+Emission is a pure function of the document and the options.
+Send the consent form with the invitation.
+Whether a person's judgement was better with the tool than without it, outside a test.
+If a kind has no tool a participant used, drop it and take a second tool from a kind that did.
+Dispatch is deterministic for a given CPU and never changes mid-process.
+Two defences that nothing could reach.
+A format such as hOCR or ALTO as the core.
+Rejected for the decoders of untrusted formats.
+It is not legal advice and has not been reviewed by a lawyer.
+Everything in the table says which of the three it uses.
+Some degraded or handwritten text that a VLM would read will be sent to review instead.
+The ramp-up cost for a second contributor is real.
+Parsing happens only inside the worker process.
+A symbol is reported only if its own check digits or error-correction pass.
+The file with a damaged IHDR checksum had no image data, and failed for that reason too.
+The golden set and the project's own tests.
+Tell them what the project is, in two sentences, only now.
+The map is a hypothesis, and the build order of the plan does not depend on it.
+Every result must say where it came from.
+The surfaces depend on the facade, which sits on the same layer.
+What gets better, what gets worse, what must now be done.
+Crash and compromise isolation sit in one place, where they can be tested with hostile files.
+Frames are zero-sized types, so mixing them is a compile error.
+The method chosen from only the horizontal ratio.
+Ask the participant to review the batch as they normally would.
+In exchange the dependency graph stays empty and every limit is ours to enforce.
+Reports and logs written by the project's own tools contain no host names, user names or paths.
+Nothing is stable until the exit check of the phase that implements the crate.
+All of them need a binary surface that does not change when a compiler does.
+Chains describe affine and projective steps only.
+Every YAML test used input a person would write.
+A planted-fault list measures the tests against the faults someone wrote down.
+The directory is read in place and checked before anything is allocated.
+The two decoders give the same verdict on every input.
+Fuzzing of the entry points with malformed handles and sizes.
+Take a batch of synthetic or consented documents with known correct values.
+Record the version and the date of every tool and screen.
+Every check is a pure function with a documented standard it implements.
+A corpus built to look like real streams does not reach the corners of a header.
+API parity tests against the C ABI; wheel install tests on a clean environment per platform.
+The end-of-block check before the tables are built.
+An ensemble of generators that must agree.
+Check-digit routines against standard vectors.
+A generator without verification, with spot checks.

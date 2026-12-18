@@ -55,6 +55,105 @@ for x in xs:
     lines.append(f"{bits(x)} {bits(ref)}")
 write("exp.txt", lines)
 
+# ---------------------------------------------------------------- sin, cos and atan at 90 digits
+getcontext().prec = 90
+
+
+def _atan_inverse_integer(n):
+    """atan(1/n) by its Taylor series, for the Machin formula."""
+    x = Decimal(1) / n
+    x2 = x * x
+    term, total, k = x, x, 1
+    while abs(term) > Decimal(10) ** -95:
+        term = -term * x2
+        k += 2
+        total += term / k
+    return total
+
+
+PI = 16 * _atan_inverse_integer(5) - 4 * _atan_inverse_integer(239)  # Machin's formula
+
+
+def dec_sin_cos(x):
+    """(sin x, cos x) for a Decimal x: reduce modulo pi/2, then the Taylor series on |r| <= pi/4."""
+    half_pi = PI / 2
+    q = (x / half_pi).to_integral_value()
+    r = x - q * half_pi
+    r2 = r * r
+    s_term, c_term = r, Decimal(1)
+    s, c = r, Decimal(1)
+    for k in range(1, 60):
+        s_term = -s_term * r2 / ((2 * k) * (2 * k + 1))
+        c_term = -c_term * r2 / ((2 * k - 1) * (2 * k))
+        s += s_term
+        c += c_term
+    quadrant = int(q) % 4
+    return [(s, c), (c, -s), (-s, -c), (-c, s)][quadrant]
+
+
+def dec_atan(x):
+    """atan x for a Decimal x: reflect to [0, 1], halve the angle three times, Taylor series."""
+    if x < 0:
+        return -dec_atan(-x)
+    if x > 1:
+        return PI / 2 - dec_atan(1 / x)
+    for _ in range(3):
+        x = x / (1 + (1 + x * x).sqrt())
+    x2 = x * x
+    term, total = x, x
+    for k in range(1, 80):
+        term = -term * x2
+        total += term / (2 * k + 1)
+    return total * 8
+
+
+def pieces_of_half_pi():
+    """pi/2 as three pieces of 33 significant bits and a double tail, for Cody-Waite reduction."""
+    rest = PI / 2
+    out = []
+    for _ in range(3):
+        hi = float(rest)
+        # keep 33 significant bits: round the double to a multiple of 2^(exponent - 32)
+        e = math.frexp(hi)[1]
+        unit = 2.0 ** (e - 33)
+        piece = math.floor(hi / unit) * unit
+        out.append(piece)
+        rest -= Decimal(piece)
+    return out, float(rest)
+
+
+if os.environ.get("PRINT_PI_PIECES"):
+    ps, tail = pieces_of_half_pi()
+    for name, v in zip(("P1", "P2", "P3"), ps):
+        print(name, repr(v), v.hex())
+    print("tail", repr(tail), tail.hex())
+    print("two_over_pi", repr(float(2 / PI)))
+    print("half_pi_hi", repr(float(PI / 2)), "half_pi_lo", repr(float(PI / 2 - Decimal(float(PI / 2)))))
+    sys.exit(0)
+
+rnd = random.Random(21)
+xs = [rnd.uniform(-8, 8) for _ in range(1200)]
+xs += [rnd.uniform(-1e5, 1e5) for _ in range(300)]
+xs += [rnd.choice((-1, 1)) * 10.0 ** rnd.uniform(-12, -3) for _ in range(100)]
+for k in (1, 2, 3, 4, 5, 7, 10, 50, 100, 1000, 10000, 63000, 63661):
+    centre = float(k * PI / 2)
+    xs += [centre, math.nextafter(centre, 0.0), math.nextafter(centre, 1e300),
+           -centre, math.nextafter(-centre, 0.0)]
+xs += [0.0, math.pi / 4, -math.pi / 4, math.pi / 6, 1.0, -1.0, 0.5, 2.0, 3.0, 6.283185307179586, 1e-300]
+lines = []
+for x in xs:
+    s, c = dec_sin_cos(Decimal(x))
+    lines.append(f"{bits(x)} {bits(float(s))} {bits(float(c))}")
+write("sin_cos.txt", lines)
+
+rnd = random.Random(22)
+xs = [rnd.uniform(-3, 3) for _ in range(1000)]
+xs += [rnd.uniform(-1e3, 1e3) for _ in range(500)]
+xs += [rnd.choice((-1, 1)) * 10.0 ** rnd.uniform(-300, 300) for _ in range(300)]
+xs += [0.0, 1.0, -1.0, 0.5, 2.0, 0.19891236737965800691, 0.41421356237309503, 1e-8, 1e8, 1e300, 5e-324]
+lines = [f"{bits(x)} {bits(float(dec_atan(Decimal(x))))}" for x in xs]
+write("atan.txt", lines)
+
 # ---------------------------------------------------------------- normal cdf and quantile (SciPy: accurate tails)
 from scipy import stats  # noqa: E402
 

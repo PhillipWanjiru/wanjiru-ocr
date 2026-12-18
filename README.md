@@ -5,9 +5,11 @@ latency is a test that can fail. First target: business paper, meaning invoices,
 with a machine-readable zone. The name is a dedication ([DEDICATION.md](DEDICATION.md)).
 
 > **Status: Phase 2 of 10 (see the page), in progress. There is no OCR yet.** The repository holds the structure
-> later phases stand on, the harness that will judge them, and the decoders that turn a file into a page image: PNG,
-> JPEG and TIFF are written and checked against their reference libraries. WebP, the PDF reader, the sandboxed worker,
-> SIMD kernels and fuzzing are next (`crates/*/CONTRACT.md` say what lands when). The evaluation fixtures are fictional.
+> later phases stand on, the harness that will judge them, the decoders that turn a file into a page image (PNG, JPEG
+> and TIFF, checked against their reference libraries) and the image operations that clean the page (grey, resize,
+> blur, binarise, illumination, morphology, components, rotation, skew, quality, checked bit for bit against Pillow,
+> SciPy, OpenCV and scikit-image). The ingest pipeline that joins them, WebP, the PDF reader, the sandboxed worker and
+> fuzzing are next (`crates/*/CONTRACT.md` say what lands when). The evaluation fixtures are fictional.
 
 ## What exists
 
@@ -23,6 +25,11 @@ with a machine-readable zone. The name is a dedication ([DEDICATION.md](DEDICATI
   and time metered inside every decode. Each is checked against ground truth from an independent writer, against
   libpng, libjpeg-turbo and libtiff through Pillow, OpenCV and ImageMagick, against hostile files, and against
   planted faults (63, 737 and 1,218) that the tests must notice.
+- **Image operations** (`wanjiru-imgproc`): the operations of the page chain, bit-exact on every platform (integer
+  arithmetic or IEEE basics only), with 884 vectors from independent implementations, a corpus of 163 pages of real
+  glyphs with known skew angles and degradations, and budgets set before measurement: the chain on an A4 page at
+  200 dpi takes 37 ms against 70. Skew is measured within 0.02 degrees on rendered pages; nothing is claimed yet for
+  real scans (`crates/wanjiru-imgproc/CONTRACT.md`).
 - **Independent oracles** (`tools/oracles`): Python and Node re-implementations that generate the committed golden
   vectors and the image corpora, and a mutation check (17 planted faults in the harness, all caught).
 
