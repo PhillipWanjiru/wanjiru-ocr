@@ -7,8 +7,9 @@ Status of this file: **Phase 2, in progress.** Eight entries are measured, in ni
 Phase 1: geometry, maths, DocIR, evaluation, the command line). Fifteen entries for the image operations and the page
 chain, in sixteen rows, are measured too (*Phase 2: image operations*): their time targets are met, after one miss that
 is told in full (rotation, 5 times too slow at first), and one memory target is missed by 0.1 % and stays missed
-(*B-imgproc-07*). The rest are defined and wait for their crate. Two budgets are missed and are reported as missed (see
-*B-docir-01* and *B-imgproc-07*).
+(*B-imgproc-07*). Four entries for the ingest pipeline have their targets, set before the pipeline was written, and wait
+for it (*Phase 2: the ingest pipeline*). The rest are defined and wait for their crate. Two budgets are missed and are
+reported as missed (see *B-docir-01* and *B-imgproc-07*).
 
 ## Rules
 
@@ -344,6 +345,53 @@ more ink pixels and rows 07, 09, 10 and 13 would cost more. The ink (the pixels 
 the page. Single runs of the same binary vary by 5 to 25 % on this machine, which is why each row is five rounds (one
 earlier run measured `rotate` at 11.7 and `gaussian_blur` at 34 ms per megapixel in a busy minute, and is not used).
 
+## Phase 2: the ingest pipeline (targets set on 2026-12-19, before the pipeline was written)
+
+`B-ingest-01` has had its number since 2026-12-13: **140 ms** for ingest and preprocessing of the 3.87-megapixel page,
+70 ms of decoding (ADR-012) and 70 ms for the chain (`B-imgproc-15`). The pipeline of R5 is not quite the chain of R4,
+and the differences change the cost, so they are written down here, with the new estimate, before anything is
+measured.
+
+**What the pipeline does that the chain did not.**
+
+1. *`assess` runs on the full page, not on the half-size copy.* The thresholds of `assess` are calibrated on the height
+   of the text in pixels, so a page reduced by half can read as low resolution (the corpus test
+   `text_height_falls_along_the_resolution_ladder` raises the flag from a reduction by 2 on the pages it uses). The
+   quality that is reported has to be the quality of the page that is returned. `estimate_skew` still runs on a reduced copy, which is
+   the point of the copy: the copy is the smallest whole-number reduction that brings the page to at most one megapixel
+   (1 for a page of one megapixel or less, 2 for the A4 page, 4 for a 12-megapixel photograph).
+2. *`assess` runs twice on a page that is changed.* Once on the grey page, to see whether the lighting is uneven (the
+   only way the library offers to know), and once on the page that is returned, because flattening or turning the page
+   changes what the measures say. A page that is neither flattened nor turned is measured once.
+3. *Flattening is conditional.* `flatten_illumination` costs 12 ms per megapixel, 46 ms for the A4 page, and would break
+   the 70 ms if it ran on every page; it runs when the first `assess` raises `UNEVEN_ILLUMINATION`.
+4. *Orientation* (the EXIF value, applied once) costs one pass when it is not the identity, and nothing when it is.
+
+**Cost model.** From the steps of the chain as measured on the final host (*Measured in Phase 2*): `resize` 6.5 ms,
+`estimate_skew` 4.0 ms, `rotate` 17.4 ms, `to_grey` 6.1 ms, and `assess` 3.1 ms on 0.97 megapixel, which is 3.2 ms per
+megapixel and 12.4 ms for the full 3.87-megapixel page if the cost follows the pixels (it mostly does: the histogram, the
+block maxima and the run lengths visit every pixel; the two measures that sample visit every second row). A skewed
+page from a grey file: 6.5 + 12.4 + 4.0 + 17.4 + 12.4 = **52.7 ms**. From a colour file add `to_grey`: 58.8 ms. A page that
+also needs turning upright (EXIF) adds one pass, estimated at 4 to 6 ms: 64.8 ms. All of that is inside the 70 ms, with
+about 5 ms to spare in the worst of the three.
+
+| ID | What | Target | Reason |
+|---|---|---|---|
+| B-ingest-01 | `ingest` of the A4 page at 200 dpi (1,654 x 2,339), text skewed by 2.3 degrees, evenly lit, orientation normal, from each of three files made from the same pixels: grey PNG, RGB JPEG 4:2:0, grey TIFF (LZW); stage hashes off | **140 ms** median, for each of the three | 70 ms to decode (ADR-012) and 70 ms for the chain (52.7 to 64.8 ms estimated above) |
+| B-ingest-02 | the same page from the grey PNG, with the paper lit by a ramp (full brightness on one side, 55 % on the other), so that the pipeline flattens it | **190 ms** median | B-ingest-01 plus `flatten_illumination` at its 12 ms per megapixel, 46 ms |
+| B-ingest-03 | scratch memory of `ingest` from the RGB JPEG: bytes per pixel allocated beyond the file and the page returned, at the peak | **8** bytes per pixel | during the decode, 3 for the RGB samples and at most 3 for the decoder's working storage (progressive JPEG keeps 2 bytes for each of the 1.5 samples per pixel of 4:2:0); during the chain at most 4.25 (colour 3 and grey 1 together at the conversion; later grey 1, copy 0.25, `assess` scratch up to 1.5); the larger, 6, and a third more for what is not foreseen |
+| B-ingest-04 | a 12-megapixel photograph (4,000 x 3,000, RGB JPEG 4:2:0), text skewed by 2.3 degrees and lit unevenly, so that it is converted, flattened, assessed twice and turned; stage hashes off | **450 ms** median | 3.1 times the A4 page. Decode: 102 ms (3.1 times the 33 ms of the early look at the JPEG decoder), plus the chain: `to_grey` 19, `resize` 20, two `assess` 77, `flatten_illumination` at its target 144, `estimate_skew` on 0.75 megapixel 3, `rotate` 54: 317 ms; 419 ms in all, rounded up to 450 |
+
+**What the rows say, and what they do not.** B-ingest-04 is outside the 140 ms share on purpose: it is the case the
+share was never meant to hold (a phone photograph of a receipt is the common input of this product, and its
+megapixels are three times the page's). It is written down so that Phase 3 sees the cost of such an input before it
+plans the stages, and so that the option that bounds it (`max_page_pixels`, which reduces the page before anything else
+runs) can be argued from a number. Stage hashes are a diagnostic: SHA-256 of the 3.87-megapixel grey page is a cost of
+its own, measured and reported, and not part of these rows. The files are made by `tools/oracles/make_ingest_inputs.py`
+(Pillow, from the A4 page of the glyph corpus) and are not committed; the program that times them is
+`crates/wanjiru-engine/examples/ingest_budgets.rs`. The page is rendered text, not a scan, and the figures say nothing
+about a noisy photograph. The rule that a miss stays a miss (rule 2) applies to all four rows.
+
 ## Defined, waiting for their crate
 
 Each row names what will be measured, when, and where the target comes from. **No target is invented here.**
@@ -354,6 +402,7 @@ derivation, in the first change that adds the benchmark, before the first measur
 |---|---|---|---|---|
 | B-simd-NN (one per kernel) | `wanjiru-simd` | scalar time, vector time, speed-up | Phase 2 | at least 2x faster than scalar on the reference machine, or the kernel is deleted (contract) |
 | B-imgproc-01 to B-imgproc-15 | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per pixel | Phase 2 | set on 2026-12-13, before any operation was written, and measured (R4): see *Phase 2: image operations* |
+| B-ingest-01 to B-ingest-04 | `wanjiru-engine` | `ingest` end to end: time per page from three formats, with uneven lighting, and for a 12-megapixel photograph; peak scratch memory | Phase 2 | set on 2026-12-19, before the pipeline was written: see *Phase 2: the ingest pipeline* |
 | B-codecs-01 | `wanjiru-codecs` | decode time and peak memory per format at 12 megapixels | Phase 2 | set before the first measurement; the memory limit is enforced by the worker, not assumed |
 | B-pdf-01 | `wanjiru-pdf` | rasterisation time per page at 200 and 300 dpi; peak memory | Phase 2 | set before the first measurement |
 | B-worker-01 | `wanjiru-worker` | start-up time; per-job round-trip overhead | Phase 2 | set before the first measurement |
