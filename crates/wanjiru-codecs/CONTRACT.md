@@ -24,6 +24,7 @@ Described in the crate documentation; the list is the contract.
 - `sniff(bytes) -> Format` (`Png`, `Jpeg`, `Tiff`, `WebP`, `Pdf`, `Gif`, `Bmp`, `Jpeg2000`, `Heif`, `Unknown`), never trusting file extensions.
 - `inflate::{zlib, deflate}`: DEFLATE and zlib decompression with a caller-chosen output bound and error code, shared with the TIFF decoder and the PDF reader.
 - `exif::{parse, Exif, Density}`: orientation and resolution from EXIF; `checksum::{crc32, crc32_update, adler32}`.
+- `write::png(&Image<P>, Orientation) -> Vec<u8>`: the one encoder. It writes an uncompressed PNG (stored DEFLATE blocks, filter type 0, 8-bit grey or RGB, the orientation in an `eXIf` chunk when it is not `Normal`), so that a page can be looked at, kept and read back by any PNG reader.
 
 ## Invariants
 
@@ -34,6 +35,7 @@ Described in the crate documentation; the list is the contract.
 5. Output is 8-bit grey or 8-bit RGB. Bilevel and 2 or 4-bit samples are scaled to the full range; 16-bit samples are rounded (`(v * 255 + 32767) / 65535`); transparency is composited over white (`(c * a + 255 * (255 - a) + 127) / 255`); palettes are expanded, and a palette whose colours are all grey gives grey. JPEG samples are the ones libjpeg-turbo prints: the accurate integer inverse DCT, triangle ("fancy") chroma up-sampling for 2:1 ratios (across, down or both; other ratios repeat samples), and the fixed-point YCbCr conversion, so every other decoder's output can be compared with ours byte for byte. Colour profiles are recorded, not applied. TIFF follows the same rules for alpha (colours are taken as already multiplied when `ExtraSamples` says so) and for 16-bit samples; a palette whose entries are all below 256 is read as 8-bit values, as libtiff reads it, with the warning `tiff.palette-8-bit`; a frame is a directory of the chain, and a damaged link after the frame asked for is a warning on it (`tiff.damaged-chain`).
 6. The DEFLATE decoder accepts exactly the streams zlib accepts and produces the same bytes (a stream that expands past the caller's bound fails with the code the caller named).
 7. No input makes a decoder panic or run past its deadline by more than one row or block.
+8. `write::png` is a function of the samples and the orientation alone, and what it writes decodes with this crate's decoder to the same samples and orientation (sizes from 1 x 1 to 1 x 70,000, which needs three stored blocks; grey and RGB; all eight orientations).
 
 ## Oracles
 

@@ -1,0 +1,73 @@
+# a skewed page
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/glyphs/skew-invoice-p2.60.png
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/glyphs/skew-invoice-p2.60.png
+  file         png, 1000 x 720 grey, 45018 bytes
+  orientation  upright as stored
+  lighting     left as it is
+  skew         estimated +2.60 degrees (confidence 1.00); the page was turned by -2.60
+  quality      score 0.75; no flags
+  page         1000 x 720 grey
+
+# a page that needs nothing
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/glyphs/base-letter.png
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/glyphs/base-letter.png
+  file         png, 1000 x 720 grey, 51666 bytes
+  orientation  upright as stored
+  lighting     left as it is
+  skew         estimated +0.00 degrees (confidence 1.00); the page was left as it is
+  quality      score 0.88; no flags
+  page         1000 x 720 grey
+
+# a page lit from one side
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/glyphs/q-letter-ramp-0.6.png
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/glyphs/q-letter-ramp-0.6.png
+  file         png, 880 x 570 grey, 56758 bytes
+  orientation  upright as stored
+  lighting     flattened, in blocks of 32 pixels
+  skew         estimated +0.00 degrees (confidence 1.00); the page was left as it is
+  quality      score 0.88; no flags
+  page         880 x 570 grey
+
+# a blank page
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/glyphs/q-blank-white.png
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/glyphs/q-blank-white.png
+  file         png, 880 x 570 grey, 1215 bytes
+  orientation  upright as stored
+  lighting     left as it is
+  skew         not estimated
+  quality      score 0.00; flags: blank
+  page         880 x 570 grey
+
+# a PNG with an orientation
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/png/exif-orientation-6-be.png
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/png/exif-orientation-6-be.png
+  file         png, 25 x 15 colour, 633 bytes
+  orientation  turned a quarter turn clockwise to stand it upright (the file says 6)
+  lighting     left as it is
+  skew         no lines of text found to measure
+  quality      score 0.35; flags: low-contrast
+  page         15 x 25 grey
+
+# a JPEG with EXIF
+$ wanjiru ingest crates/wanjiru-codecs/tests/corpora/jpeg/meta-exif-dpi-and-orient.jpg
+# exit code 0
+
+ingest crates/wanjiru-codecs/tests/corpora/jpeg/meta-exif-dpi-and-orient.jpg
+  file         jpeg, 24 x 16 colour, 507 bytes
+  orientation  turned a quarter turn clockwise to stand it upright (the file says 6)
+  resolution   96 x 96 dpi
+  lighting     left as it is
+  skew         no lines of text found to measure
+  quality      score 0.38; flags: low-contrast
+  page         16 x 24 grey
+

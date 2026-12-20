@@ -3,7 +3,7 @@
 
 use wanjiru_types::{WnjError, codes};
 
-use crate::{cmd_docir, cmd_errors, cmd_eval};
+use crate::{cmd_docir, cmd_errors, cmd_eval, cmd_ingest};
 
 /// How commands read and write files.
 pub struct Environment<'a> {
@@ -11,6 +11,10 @@ pub struct Environment<'a> {
     pub read: &'a dyn Fn(&str) -> std::io::Result<String>,
     /// Write a whole file.
     pub write: &'a dyn Fn(&str, &str) -> std::io::Result<()>,
+    /// Read a whole file as bytes (images).
+    pub read_bytes: &'a dyn Fn(&str) -> std::io::Result<Vec<u8>>,
+    /// Write a whole file from bytes (images).
+    pub write_bytes: &'a dyn Fn(&str, &[u8]) -> std::io::Result<()>,
 }
 
 impl Environment<'_> {
@@ -28,6 +32,28 @@ impl Environment<'_> {
     /// Write a file, with a coded error naming it.
     pub fn write_file(&self, path: &str, text: &str) -> Result<(), WnjError> {
         (self.write)(path, text).map_err(|e| {
+            WnjError::new(
+                codes::CANNOT_WRITE,
+                wanjiru_types::ErrorKind::Io,
+                format!("cannot write {path}: {e}"),
+            )
+        })
+    }
+
+    /// Read a file as bytes, with a coded error naming it.
+    pub fn read_file_bytes(&self, path: &str) -> Result<Vec<u8>, WnjError> {
+        (self.read_bytes)(path).map_err(|e| {
+            WnjError::new(
+                codes::CANNOT_READ,
+                wanjiru_types::ErrorKind::Io,
+                format!("cannot read {path}: {e}"),
+            )
+        })
+    }
+
+    /// Write a file from bytes, with a coded error naming it.
+    pub fn write_file_bytes(&self, path: &str, bytes: &[u8]) -> Result<(), WnjError> {
+        (self.write_bytes)(path, bytes).map_err(|e| {
             WnjError::new(
                 codes::CANNOT_WRITE,
                 wanjiru_types::ErrorKind::Io,
@@ -98,6 +124,13 @@ usage:
       Validate DocIR documents (one JSON document, or JSON Lines for names ending in .jsonl).
   wanjiru docir canon FILE [--hash]
       Print the canonical form of a DocIR document, or its SHA-256.
+  wanjiru ingest FILE [--frame 0] [--page FILE.png] [--report FILE.json] [--format text|json]
+               [--stages] [--no-deskew] [--flatten auto|always|never] [--max-skew 15]
+               [--max-pixels N]
+      Read an image file (PNG, JPEG or TIFF) and make the page the recogniser will read: upright,
+      grey, evenly lit and straight, with its quality scored. --page writes the page as a PNG,
+      --report the canonical JSON report; --stages adds the SHA-256 of every intermediate image.
+      Exit code 0: done, 2: the file is unusable (the error code says why).
   wanjiru errors [CODE]
       The catalogue of error codes (Markdown), or the description of one code.
   wanjiru version
@@ -122,6 +155,7 @@ fn dispatch(args: &[String], env: &Environment<'_>) -> Result<Outcome, WnjError>
         "version" | "--version" | "-V" => Ok(Outcome::ok(version())),
         "eval" => cmd_eval::run(rest, env),
         "docir" => cmd_docir::run(rest, env),
+        "ingest" => cmd_ingest::run(rest, env),
         "errors" => cmd_errors::run(rest),
         other => Err(crate::args::usage(format!("unknown command `{other}`"))),
     }
@@ -139,18 +173,37 @@ pub(crate) mod testing {
 
     use super::{Environment, Outcome, run};
 
-    /// An in-memory file system.
+    /// An in-memory file system: text files (`.0`) and byte files (`.1`) are kept apart, as the
+    /// two kinds of access are.
     #[derive(Default)]
-    pub struct Files(pub RefCell<BTreeMap<String, String>>);
+    pub struct Files(
+        pub RefCell<BTreeMap<String, String>>,
+        pub RefCell<BTreeMap<String, Vec<u8>>>,
+    );
 
     impl Files {
         pub fn with(files: &[(&str, &str)]) -> Self {
-            Self(RefCell::new(
-                files
-                    .iter()
-                    .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
-                    .collect(),
-            ))
+            Self(
+                RefCell::new(
+                    files
+                        .iter()
+                        .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                        .collect(),
+                ),
+                RefCell::default(),
+            )
+        }
+
+        pub fn with_bytes(files: &[(&str, &[u8])]) -> Self {
+            Self(
+                RefCell::default(),
+                RefCell::new(
+                    files
+                        .iter()
+                        .map(|(k, v)| ((*k).to_owned(), v.to_vec()))
+                        .collect(),
+                ),
+            )
         }
 
         pub fn run(&self, command: &str) -> Outcome {
@@ -164,11 +217,22 @@ pub(crate) mod testing {
                 self.0.borrow_mut().insert(path.to_owned(), text.to_owned());
                 Ok(())
             };
+            let read_bytes = |path: &str| {
+                self.1.borrow().get(path).cloned().ok_or_else(|| {
+                    std::io::Error::new(std::io::ErrorKind::NotFound, "no such file")
+                })
+            };
+            let write_bytes = |path: &str, bytes: &[u8]| {
+                self.1.borrow_mut().insert(path.to_owned(), bytes.to_vec());
+                Ok(())
+            };
             run(
                 &args,
                 &Environment {
                     read: &read,
                     write: &write,
+                    read_bytes: &read_bytes,
+                    write_bytes: &write_bytes,
                 },
             )
         }

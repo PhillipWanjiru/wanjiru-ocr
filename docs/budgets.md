@@ -7,9 +7,10 @@ Status of this file: **Phase 2, in progress.** Eight entries are measured, in ni
 Phase 1: geometry, maths, DocIR, evaluation, the command line). Fifteen entries for the image operations and the page
 chain, in sixteen rows, are measured too (*Phase 2: image operations*): their time targets are met, after one miss that
 is told in full (rotation, 5 times too slow at first), and one memory target is missed by 0.1 % and stays missed
-(*B-imgproc-07*). Four entries for the ingest pipeline have their targets, set before the pipeline was written, and wait
-for it (*Phase 2: the ingest pipeline*). The rest are defined and wait for their crate. Two budgets are missed and are
-reported as missed (see *B-docir-01* and *B-imgproc-07*).
+(*B-imgproc-07*). Four entries for the ingest pipeline, in five rows, are measured too (*Phase 2: the ingest pipeline*):
+their targets, set before the pipeline was written, are all met, with room (the cost model was cautious). The rest are
+defined and wait for their crate. Two budgets are missed and are reported as missed (see *B-docir-01* and
+*B-imgproc-07*).
 
 ## Rules
 
@@ -392,6 +393,77 @@ its own, measured and reported, and not part of these rows. The files are made b
 `crates/wanjiru-engine/examples/ingest_budgets.rs`. The page is rendered text, not a scan, and the figures say nothing
 about a noisy photograph. The rule that a miss stays a miss (rule 2) applies to all four rows.
 
+### Measured in Phase 2: the ingest pipeline
+
+```sh
+python3 -I tools/oracles/make_ingest_inputs.py /tmp/ingest-inputs
+cargo build --release -p wanjiru-engine --example ingest_budgets
+./target/release/examples/ingest_budgets /tmp/ingest-inputs      # about a minute; prints the machine line and the tables
+```
+
+Nothing else ran on the machine meanwhile. The program is the same in method as the one for the image operations (*How a
+row is measured*, above): nine runs after two warm-ups make a round, five rounds make a run of the program, and the
+program was run three times. Before it times anything it ingests each file once and stops if the pipeline did not do what
+the row says (the page was not turned by 2.3 degrees, or was flattened where it should not be, or not flattened where it
+should be): all five files passed, each estimated at -2.30 degrees (-2.29 for the photograph) with confidence 1.00. Scratch memory is measured as for
+the image operations, in a fresh process that first ingests two small files so that its code is resident, reads the file,
+and ingests it; the figure is the growth of the resident set at its peak, minus the page that is returned, minus what a
+process that runs nothing grows by (4 KiB), per pixel of the file. The machine for all three runs:
+
+```
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz; 2 logical CPUs; linux x86_64
+Build: release
+```
+
+This is the host of the *Final* column of the image operations, so the two can be compared.
+
+| ID | What | Target | Median of the three runs | The three runs' medians | Slowest round of any run | Status |
+|---|---|---|---|---|---|---|
+| B-ingest-01 | grey PNG, skewed 2.3 degrees | 140 ms | 67.6 ms | 66.3 to 69.6 | 97.5 ms | met |
+| B-ingest-01 | RGB JPEG 4:2:0, skewed 2.3 degrees | 140 ms | 94.5 ms | 90.8 to 95.5 | 125.3 ms | met |
+| B-ingest-01 | grey TIFF (LZW), skewed 2.3 degrees | 140 ms | 60.5 ms | 60.2 to 60.8 | 88.6 ms | met |
+| B-ingest-02 | grey PNG, skewed, lit by a ramp, flattened (block 58) | 190 ms | 83.4 ms | 81.9 to 86.4 | 123.5 ms | met |
+| B-ingest-03 | scratch memory, RGB JPEG of the A4 page | 8 bytes per pixel | 3.51 | 3.51 to 3.51 | | met |
+| B-ingest-04 | 12-megapixel RGB JPEG, skewed, lit unevenly, flattened (block 96) | 450 ms | 247.0 ms | 236.2 to 247.6 | 316.1 ms | met |
+
+Every one of the 15 rounds of every time row met its target, including the slowest.
+
+**Where the time goes.** The decode alone was timed on the same files (`decode`, frame 0, default limits); the rest is
+the difference, which is everything after the decode (grey, orientation, the first `assess`, flattening, the skew
+estimate on the reduced copy, the turn, the second `assess`, the chain and the report).
+
+| Input | Total | Decode | The rest | Estimated before measuring: decode, rest |
+|---|---|---|---|---|
+| grey PNG | 67.6 ms | 22.8 | 44.8 | at most 70, 52.7 |
+| RGB JPEG 4:2:0 | 94.5 ms | 43.3 | 50.5 | at most 70, 58.8 |
+| grey TIFF (LZW) | 60.5 ms | 15.5 | 45.0 | at most 70, 52.7 |
+| grey PNG, flattened | 83.4 ms | 25.4 | 58.0 | at most 70, 98.7 (52.7 + 46) |
+| 12 MP JPEG, flattened | 247.0 ms | 78.6 | 165.2 | 102, 317 |
+
+The 70 ms allowed for decoding was far more than any of the three formats needed (the JPEG decoder, the slowest, took 43
+ms), and the chain came in at 85 % of its estimate. The estimate of the flattening was the target of B-imgproc-12 (12 ms
+per megapixel, 46 ms for the page); what `flatten_illumination` measured in R4 was 2.54 ms per megapixel, and the ramp
+page costs 13 ms more than the plain page after the decode, of which `flatten_illumination` at its measured rate is
+9.8 ms. That is why the two rows with flattening have the most room. Nothing was removed from the pipeline to get
+these numbers (rule 7): the checks, the second assessment and the report are all in the time.
+
+**Stage hashes.** `hash_stages` (not a target) adds 36.5 ms to the grey PNG (the three runs gave 38.6, 36.5 and 35.6): the
+SHA-256 of the input file and of the decoded page, the reduced analysis copy and the page. It is a diagnostic and stays
+off by default.
+
+**Scratch memory.** 3.51 bytes per pixel for the A4 JPEG and 3.50 for the 12-megapixel one, in all three runs: the same
+figure at both sizes, as a cost per pixel should be. It reads as the 3 bytes of the RGB samples and half a byte of the
+decoder's working storage for 4:2:0 chroma, which is an inference from the sizes, not a measurement of where the peak
+falls. The page that is returned (one byte per pixel) is not counted, as the target says.
+
+**What these figures say, and what they do not.** They say that the ingest share of the page budget holds, on this
+machine, by a factor of 1.5 for a JPEG and 2.1 to 2.3 for the other two formats, that the flattened page and the 12-megapixel
+photograph fit their own targets, and that the pipeline does not need the scratch memory it was allowed. They do not say
+what a noisy photograph costs: the input here is rendered text, smooth between glyphs, and a real photograph has more
+non-zero coefficients to decode, so its decode will take longer than the 78.6 ms measured for the 12-megapixel file
+(that needs real photographs, which wait for the document source the owner has not chosen yet). The ingest share is 140 ms of the 800 ms page budget; the room left in it is not
+lent to the stages that come after: a Phase 3 stage that needs time asks for it in its own entry.
+
 ## Defined, waiting for their crate
 
 Each row names what will be measured, when, and where the target comes from. **No target is invented here.**
@@ -402,7 +474,7 @@ derivation, in the first change that adds the benchmark, before the first measur
 |---|---|---|---|---|
 | B-simd-NN (one per kernel) | `wanjiru-simd` | scalar time, vector time, speed-up | Phase 2 | at least 2x faster than scalar on the reference machine, or the kernel is deleted (contract) |
 | B-imgproc-01 to B-imgproc-15 | `wanjiru-imgproc` | milliseconds per megapixel; bytes of scratch memory per pixel | Phase 2 | set on 2026-12-13, before any operation was written, and measured (R4): see *Phase 2: image operations* |
-| B-ingest-01 to B-ingest-04 | `wanjiru-engine` | `ingest` end to end: time per page from three formats, with uneven lighting, and for a 12-megapixel photograph; peak scratch memory | Phase 2 | set on 2026-12-19, before the pipeline was written: see *Phase 2: the ingest pipeline* |
+| B-ingest-01 to B-ingest-04 | `wanjiru-engine` | `ingest` end to end: time per page from three formats, with uneven lighting, and for a 12-megapixel photograph; peak scratch memory | Phase 2 | set on 2026-12-19, before the pipeline was written, and measured (R5): see *Phase 2: the ingest pipeline* |
 | B-codecs-01 | `wanjiru-codecs` | decode time and peak memory per format at 12 megapixels | Phase 2 | set before the first measurement; the memory limit is enforced by the worker, not assumed |
 | B-pdf-01 | `wanjiru-pdf` | rasterisation time per page at 200 and 300 dpi; peak memory | Phase 2 | set before the first measurement |
 | B-worker-01 | `wanjiru-worker` | start-up time; per-job round-trip overhead | Phase 2 | set before the first measurement |

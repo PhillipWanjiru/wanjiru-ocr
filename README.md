@@ -6,15 +6,17 @@ with a machine-readable zone. The name is a dedication ([DEDICATION.md](DEDICATI
 
 > **Status: Phase 2 of 10 (see the page), in progress. There is no OCR yet.** The repository holds the structure
 > later phases stand on, the harness that will judge them, the decoders that turn a file into a page image (PNG, JPEG
-> and TIFF, checked against their reference libraries) and the image operations that clean the page (grey, resize,
+> and TIFF, checked against their reference libraries), the image operations that clean the page (grey, resize,
 > blur, binarise, illumination, morphology, components, rotation, skew, quality, checked bit for bit against Pillow,
-> SciPy, OpenCV and scikit-image). The ingest pipeline that joins them, WebP, the PDF reader, the sandboxed worker and
-> fuzzing are next (`crates/*/CONTRACT.md` say what lands when). The evaluation fixtures are fictional.
+> SciPy, OpenCV and scikit-image) and the ingest pipeline that joins them (`wanjiru ingest FILE`: a file in, an upright,
+> flat, quality-scored page out). The PDF reader, the sandboxed worker, WebP and fuzzing are next
+> (`crates/*/CONTRACT.md` say what lands when). The evaluation fixtures are fictional.
 
 ## What exists
 
-- **Workspace:** 25 crates in six layers, each with a `CONTRACT.md`. Seven have code (`types`, `math`, `docir`,
-  `eval`, `cli`, `imgproc`, `codecs`); eighteen are contracts waiting for their phase.
+- **Workspace:** 25 crates in six layers, each with a `CONTRACT.md`. Nine have code (`types`, `math`, `docir`,
+  `eval`, `cli`, `imgproc`, `codecs`, `engine`, and the `wanjiru` facade); sixteen are contracts waiting for their
+  phase.
 - **DocIR v0** (`wanjiru-docir`): the format every stage reads and writes. JSON Schema, strict parser, RFC 8785
   canonical JSON with a stable SHA-256, geometry in source pixels with invertible transform chains (ADR-004).
 - **`wanjiru eval`** (`wanjiru-eval`): exact and bootstrap-t intervals resampled by document, three-valued verdicts
@@ -30,6 +32,12 @@ with a machine-readable zone. The name is a dedication ([DEDICATION.md](DEDICATI
   glyphs with known skew angles and degradations, and budgets set before measurement: the chain on an A4 page at
   200 dpi takes 37 ms against 70. Skew is measured within 0.02 degrees on rendered pages; nothing is claimed yet for
   real scans (`crates/wanjiru-imgproc/CONTRACT.md`).
+- **Ingest** (`wanjiru-engine`, `wanjiru ingest`): decode, grey, upright by EXIF, flatten uneven light, find and undo
+  skew, score the quality, in one pass over the page, with the map from the file's pixels to the page's kept as one
+  affine step (so a box found on the page maps back to the file) and a JSON report that can carry the SHA-256 of every
+  intermediate image. 52 of those hashes are compared with Pillow, 16 deliberately planted faults are caught by the
+  tests, and an A4 page at 200 dpi takes 60 to 95 ms against a budget of 140 (rendered text; nothing is claimed yet
+  for photographs or noisy scans).
 - **Independent oracles** (`tools/oracles`): Python and Node re-implementations that generate the committed golden
   vectors and the image corpora, and a mutation check (17 planted faults in the harness, all caught).
 
@@ -48,6 +56,9 @@ cargo run --release -p wanjiru-cli -- eval \
   --pred eval/fixtures/synthetic-v0/predictions.jsonl \
   --baseline eval/fixtures/synthetic-v0/baseline.jsonl
 echo $?                         # 3 = inconclusive: 120 documents cannot prove a 99.9 % promise
+cargo run --release -p wanjiru-cli -- ingest \
+  crates/wanjiru-codecs/tests/corpora/glyphs/skew-invoice-p2.60.png --page /tmp/page.png
+                                # turns the page back by the 2.6 degrees it was drawn with and says what it did
 ```
 
 `wanjiru help` lists the commands and `wanjiru errors` the error codes (`docs/errors.md`).

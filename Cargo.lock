@@ -35,6 +35,7 @@ dependencies = [
 name = "wanjiru-cli"
 version = "0.1.0"
 dependencies = [
+ "wanjiru",
  "wanjiru-docir",
  "wanjiru-eval",
  "wanjiru-math",

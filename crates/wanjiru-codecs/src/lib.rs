@@ -26,6 +26,7 @@ pub mod limits;
 mod png;
 pub mod sniff;
 mod tiff;
+pub mod write;
 
 use wanjiru_types::{ErrorKind, Result, WnjError, codes};
 

@@ -1,0 +1,98 @@
+[
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "turn-sign",
+  "old": "(believed && worth_it).then_some(-skew.angle_degrees)",
+  "new": "(believed && worth_it).then_some(skew.angle_degrees)"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "turn-threshold-exclusive",
+  "old": "let worth_it = skew.angle_degrees.abs() >= options.min_skew_degrees;",
+  "new": "let worth_it = skew.angle_degrees.abs() > options.min_skew_degrees;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "turn-confidence-ignored",
+  "old": "let believed = skew.confidence >= options.min_skew_confidence;",
+  "new": "let believed = true;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "chain-without-rotation",
+  "old": "transform.push_affine(&upright.then(&scale).then(&rotation))?;",
+  "new": "transform.push_affine(&upright.then(&scale))?;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "chain-without-reduction",
+  "old": "Ok((reduced, scale, Some(before)))",
+  "new": "Ok((reduced, Affine::identity(), Some(before)))"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "chain-without-orientation",
+  "old": "let to_page = orientation.affine::<Source, Page>(stored.width, stored.height);",
+  "new": "let to_page = Orientation::Normal.affine::<Source, Page>(stored.width, stored.height);"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "orientation-not-applied",
+  "old": "let upright = orientation.apply(&grey)?;",
+  "new": "let upright = grey.clone();"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "quality-not-remeasured",
+  "old": "let quality = if flattened_block.is_none() && turn.is_none() {",
+  "new": "let quality = if true {"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "corners-black",
+  "old": "let fill = paper_fill(&first, flattened_block.is_some());",
+  "new": "let fill = paper_fill(&first, flattened_block.is_some()) & 0;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "corners-black-after-flattening",
+  "old": "255 // flattening brings the paper to 255 wherever it was",
+  "new": "0 // flattening brings the paper to 255 wherever it was"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "analysis-copy-never-reduced",
+  "old": "    factor.min((width.min(height) / ANALYSIS_MIN_SIDE).max(1))\n}",
+  "new": "    let _ = (factor, width, height);\n    1\n}"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "analysis-copy-too-large",
+  "old": "const ANALYSIS_PIXELS: u64 = 1_000_000;",
+  "new": "const ANALYSIS_PIXELS: u64 = 16_000_000;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "flatten-never-when-uneven",
+  "old": "FlattenMode::Auto => first.flags.contains(Flags::UNEVEN_ILLUMINATION),",
+  "new": "FlattenMode::Auto => false,"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "flatten-block-too-small",
+  "old": "const FLATTEN_BLOCK_MIN: u32 = 32;",
+  "new": "const FLATTEN_BLOCK_MIN: u32 = 8;"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "blank-pages-estimated",
+  "old": "if !self.options.deskew || first.flags.contains(Flags::BLANK) {",
+  "new": "if !self.options.deskew {"
+ },
+ {
+  "file": "crates/wanjiru-engine/src/ingest/mod.rs",
+  "name": "skew-limit-never-warned",
+  "old": "skew.angle_degrees.abs() >= max - SKEW_LIMIT_MARGIN_DEGREES",
+  "new": "skew.angle_degrees.abs() >= max + SKEW_LIMIT_MARGIN_DEGREES"
+ }
+]

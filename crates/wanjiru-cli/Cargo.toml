@@ -20,3 +20,4 @@ wanjiru-types = { workspace = true }
 wanjiru-math = { workspace = true }
 wanjiru-docir = { workspace = true }
 wanjiru-eval = { workspace = true }
+wanjiru = { workspace = true }

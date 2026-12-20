@@ -48,6 +48,30 @@ once it has a release; until then every `0.x` version may change anything.
   fixed it gives the same bytes and is told in full there.
 - `tools/oracles/mutate.py` and planted faults in the decoders (63 in PNG, 737 in JPEG, 1,218 in TIFF), all caught
   by the tests or proven unable to change behaviour (`docs/lab`).
+- `wanjiru-engine`, `ingest`: from the bytes of a PNG, JPEG or TIFF file to a page the recogniser can read, and the map
+  from the file's pixels to the page's. One frame is decoded, made grey, turned upright by its EXIF orientation,
+  reduced if a pixel limit was asked, assessed, flattened if the lighting is uneven, measured for skew on a reduced
+  copy, turned back if the skew is believed and worth correcting (at least 0.1 degree, confidence at least 0.3), and
+  assessed again if anything changed it. The result carries the page, the transform chain from `Source` to `Page` (one
+  affine step that holds the orientation, the reduction and the turn), and a report in canonical JSON
+  (`wanjiru.ingest/0`) that can also hold the SHA-256 of every intermediate image. Options that mean nothing are
+  `WNJ-E1009`; the deadline is checked between steps (`WNJ-E2011`). It is re-exported by the facade (`wanjiru::ingest`).
+- `wanjiru ingest FILE` (`wanjiru-cli`): the pipeline on the command line. `--page` writes the page as a PNG,
+  `--report` the JSON report, `--stages` adds the stage hashes; it refuses to overwrite the file it reads and reads at
+  most 1 GiB of it. Exit status 0, or 2 with the error code.
+- `wanjiru-codecs`, `write::png`: an uncompressed PNG writer (grey and RGB, the orientation in an `eXIf` chunk) so that
+  a page can be looked at; it reads back through the decoder in every size and orientation tested, and its bytes for a
+  fixed image equal those of an independent Python writer (`tools/oracles/write_png_stored.py`).
+- Oracles for ingest: golden hashes of every intermediate image of 29 inputs; 52 of those hashes compared with Pillow
+  (`tools/oracles/check_ingest_hashes.py`; it also found that Pillow 12.3.0 garbles non-square TIFFs whose orientation
+  is 5 to 8, so it reads their strips directly); the 53 skewed pages of the glyph corpus turned back to within 0.05
+  degree; a marked point carried through all eight orientations with a turn; and 16 planted faults in the pipeline
+  (`tools/oracles/faults/engine-ingest.json`), all caught after one missing test (the warning for a skew at the edge of
+  the search) was added.
+- The ingest budgets of `docs/budgets.md`, set before the pipeline was written, are measured
+  (`tools/oracles/make_ingest_inputs.py`, `cargo run --release -p wanjiru-engine --example ingest_budgets`): an A4 page
+  at 200 dpi takes 60 to 95 ms against 140, the same page lit unevenly and flattened 83 ms against 190, a 12-megapixel
+  photograph 247 ms against 450, and the scratch memory is 3.5 bytes per pixel against 8.
 - ADR-012 (in-house safe decoders checked against reference decoders), proposed.
 
 ### Fixed
