@@ -381,6 +381,163 @@ pub(super) fn decode(
     Ok(())
 }
 
+/// How the CCITT data of a PDF image is coded: the entries of the filter's `/DecodeParms`.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Fax {
+    /// `/K`: negative is Group 4, zero is Group 3 in one dimension, positive is Group 3 with rows coded in two
+    /// dimensions between rows coded in one.
+    pub k: i32,
+    /// `/Columns`: pixels in a row.
+    pub columns: u32,
+    /// The rows to read: `/Rows`, or the height of the image when `/Rows` is absent.
+    pub rows: u32,
+    /// `/EndOfLine`: the data has end-of-line codes. They are accepted where they are, whether this is set or not.
+    pub end_of_line: bool,
+    /// `/EncodedByteAlign`: every row starts on a byte boundary.
+    pub byte_align: bool,
+    /// `/BlackIs1`: a black pixel is a 1 bit in the result, not a 0 bit.
+    pub black_is_1: bool,
+}
+
+/// What [`fax`](crate::embedded::fax) read.
+#[derive(Debug)]
+pub struct FaxPage {
+    /// The samples of a PDF image of one bit a pixel: rows padded to whole bytes, a black pixel a 0 unless
+    /// [`Fax::black_is_1`] is set. The rows that were not read are white.
+    pub data: Vec<u8>,
+    /// How many rows were read.
+    pub rows: u32,
+    /// What stopped the reading before the last row, if anything did: damage in the data, the end of the data, or
+    /// an end-of-block code that came early.
+    pub stopped: Option<WnjError>,
+}
+
+/// The length in bits of an end-of-line code at the read position, fill bits included: at least eleven zeros and
+/// a one. `None` if the data holds no such code here.
+fn eol_ahead(bits: &Bits<'_>) -> Option<u32> {
+    let total = bits.data.len() * 8;
+    let mut pos = bits.pos;
+    while pos < total {
+        if pos.trailing_zeros() >= 3 && bits.data[pos >> 3] == 0 {
+            pos += 8;
+            continue;
+        }
+        if bits.data[pos >> 3] & (0x80 >> (pos & 7)) != 0 {
+            let zeros = pos - bits.pos;
+            return if zeros >= 11 {
+                u32::try_from(zeros + 1).ok()
+            } else {
+                None
+            };
+        }
+        pos += 1;
+    }
+    None
+}
+
+/// Read what comes before a row and the row. `Ok(false)` is an end-of-block code where a row should be.
+fn fax_row(bits: &mut Bits<'_>, fax: &Fax, reference: &[u32], cur: &mut Vec<u32>) -> Result<bool> {
+    let width = fax.columns;
+    // Without end-of-line codes the padding comes right after the row, and the next row starts on a byte.
+    if fax.byte_align && (fax.k < 0 || !fax.end_of_line) {
+        bits.align();
+    }
+    let mut one_dimensional = fax.k == 0;
+    let mut tagged = false;
+    let mut eols = 0_u32;
+    if fax.k >= 0 {
+        while let Some(n) = eol_ahead(bits) {
+            bits.skip(n)?;
+            eols += 1;
+            if eols > 1 {
+                return Ok(false);
+            }
+            if fax.k > 0 {
+                one_dimensional = bits.peek(1) == 1;
+                bits.skip(1)?;
+                tagged = true;
+            }
+        }
+        if eols == 0 && fax.byte_align {
+            bits.align();
+        }
+        if fax.k > 0 && !tagged {
+            one_dimensional = bits.peek(1) == 1;
+            bits.skip(1)?;
+        }
+    }
+    if fax.k < 0 || !one_dimensional {
+        row_2d(bits, reference, cur, width)?;
+    } else {
+        row_1d(bits, cur, width)?;
+    }
+    Ok(true)
+}
+
+/// Decode the CCITT data of a PDF image. Damage after the first rows is not an error: the rows read are kept,
+/// the others are white and [`FaxPage::stopped`] says what happened. Only the limits of the caller fail the call.
+pub fn decode_fax(input: &[u8], fax: &Fax, budget: &mut Budget) -> Result<FaxPage> {
+    let (width, rows) = (fax.columns, fax.rows);
+    budget.check_image(u64::from(width), u64::from(rows))?;
+    let row_bytes = (width as usize).div_ceil(8);
+    let total = row_bytes * rows as usize;
+    budget.produce(total as u64)?;
+    let mut out = budget.alloc(total)?;
+    let capacity = row_capacity(width);
+    budget.reserve(2 * 4 * capacity as u64)?;
+    let list = || -> Result<Vec<u32>> {
+        let mut v: Vec<u32> = Vec::new();
+        v.try_reserve_exact(capacity).map_err(|_| {
+            WnjError::new(
+                codes::LIMIT_MEMORY,
+                ErrorKind::ResourceLimit,
+                "pdf: cannot allocate the CCITT row lists",
+            )
+        })?;
+        Ok(v)
+    };
+    let mut reference = list()?;
+    let mut cur = list()?;
+    let mut bits = Bits::new(input);
+    let mut done = 0_u32;
+    let mut stopped = None;
+    for row in 0..rows as usize {
+        budget.tick()?;
+        match fax_row(&mut bits, fax, &reference, &mut cur) {
+            Ok(true) => {
+                paint(
+                    &mut out[row * row_bytes..(row + 1) * row_bytes],
+                    &cur,
+                    width,
+                );
+                std::mem::swap(&mut reference, &mut cur);
+                done += 1;
+            }
+            Ok(false) => {
+                stopped = Some(truncated(
+                    "the CCITT data ends with an end-of-block code before the last row",
+                ));
+                break;
+            }
+            Err(e) if e.kind() == ErrorKind::ResourceLimit => return Err(e),
+            Err(e) => {
+                stopped = Some(e);
+                break;
+            }
+        }
+    }
+    if !fax.black_is_1 {
+        for byte in &mut out {
+            *byte = !*byte;
+        }
+    }
+    Ok(FaxPage {
+        data: out,
+        rows: done,
+        stopped,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -724,5 +881,146 @@ mod tests {
         let e =
             decode(&data, Compression::Group4, 16, 4, 2, &mut out, &mut budget).expect_err("late");
         assert_eq!(e.code().to_string(), "WNJ-E2011");
+    }
+
+    fn fax(k: i32, columns: u32, rows: u32) -> Fax {
+        Fax {
+            k,
+            columns,
+            rows,
+            end_of_line: false,
+            byte_align: false,
+            black_is_1: true,
+        }
+    }
+
+    fn read_fax(text: &str, params: &Fax) -> FaxPage {
+        let data = bits(text);
+        let mut budget = Budget::new(&Limits::small(), data.len());
+        decode_fax(&data, params, &mut budget).expect("within the limits")
+    }
+
+    /// Runs of white 5, black 8 and white 3 in a row of 16 pixels.
+    fn run_row() -> String {
+        format!("{WHITE_5}{BLACK_8}{WHITE_3}")
+    }
+
+    #[test]
+    fn a_pdf_group_4_image_reads_as_the_tiff_one_does() {
+        let row0 = format!("{HORIZONTAL}{WHITE_3}{BLACK_5}{VERTICAL_0}");
+        let text = format!("{row0}{VERTICAL_0}{VERTICAL_0}{VERTICAL_0}");
+        let page = read_fax(&text, &fax(-1, 16, 2));
+        assert!(page.stopped.is_none());
+        assert_eq!(
+            (page.rows, page.data.as_slice()),
+            (2, &[0x1F, 0, 0x1F, 0][..])
+        );
+        let tiff = decode_rows(&bits(&text), Compression::Group4, 16, 2).expect("decodes");
+        assert_eq!(tiff, page.data);
+        // The default of a PDF image: a black pixel is a 0.
+        let plain = Fax {
+            black_is_1: false,
+            ..fax(-1, 16, 2)
+        };
+        assert_eq!(read_fax(&text, &plain).data, [0xE0, 0xFF, 0xE0, 0xFF]);
+    }
+
+    #[test]
+    fn group_3_rows_may_follow_one_another_without_codes_between_them() {
+        let text = format!("{}{}", run_row(), run_row());
+        let page = read_fax(&text, &fax(0, 16, 2));
+        assert!(page.stopped.is_none());
+        assert_eq!(page.data, [0x07, 0xF8, 0x07, 0xF8]);
+    }
+
+    #[test]
+    fn rows_aligned_to_bytes_need_their_padding_skipped_without_taking_it_for_a_code() {
+        // 14 bits and two bits of padding, twice; the padding and the zeros that start the next code must not be
+        // taken together for an end-of-line code.
+        let text = format!("{}00{}00", run_row(), run_row());
+        let aligned = Fax {
+            byte_align: true,
+            ..fax(0, 16, 2)
+        };
+        let page = read_fax(&text, &aligned);
+        assert!(page.stopped.is_none());
+        assert_eq!(page.data, [0x07, 0xF8, 0x07, 0xF8]);
+    }
+
+    #[test]
+    fn end_of_line_codes_fill_bits_and_the_closing_block_are_read() {
+        let eol = END_OF_LINE;
+        let text = format!(
+            "{eol}{}0000{eol}{}{eol}{eol}{eol}{eol}{eol}{eol}",
+            run_row(),
+            run_row()
+        );
+        let page = read_fax(&text, &fax(0, 16, 2));
+        assert!(page.stopped.is_none());
+        assert_eq!(page.data, [0x07, 0xF8, 0x07, 0xF8]);
+        // The same asked for three rows: the block closes after two.
+        let page = read_fax(&text, &fax(0, 16, 3));
+        assert_eq!(page.rows, 2);
+        assert_eq!(
+            page.stopped.as_ref().map(WnjError::code),
+            Some(codes::TRUNCATED)
+        );
+        assert_eq!(&page.data[4..], [0, 0]);
+    }
+
+    #[test]
+    fn group_3_in_two_dimensions_tags_every_row() {
+        let eol = END_OF_LINE;
+        // A row in one dimension (tag 1), then the same row against it (tag 0): three vertical codes.
+        let text = format!(
+            "{eol}1{}{eol}0{VERTICAL_0}{VERTICAL_0}{VERTICAL_0}",
+            run_row()
+        );
+        let page = read_fax(&text, &fax(4, 16, 2));
+        assert!(page.stopped.is_none());
+        assert_eq!(page.data, [0x07, 0xF8, 0x07, 0xF8]);
+        // Without end-of-line codes the tag bits are still there.
+        let text = format!("1{}0{VERTICAL_0}{VERTICAL_0}{VERTICAL_0}", run_row());
+        assert_eq!(
+            read_fax(&text, &fax(4, 16, 2)).data,
+            [0x07, 0xF8, 0x07, 0xF8]
+        );
+    }
+
+    #[test]
+    fn damage_keeps_the_rows_before_it_and_whitens_the_rest() {
+        let row0 = format!("{HORIZONTAL}{WHITE_3}{BLACK_5}{VERTICAL_0}");
+        // A second row that starts with a bit pattern that is no mode code.
+        let text = format!("{row0}00000010");
+        let page = read_fax(
+            &text,
+            &Fax {
+                black_is_1: false,
+                ..fax(-1, 16, 3)
+            },
+        );
+        assert_eq!(page.rows, 1);
+        assert!(page.stopped.is_some());
+        assert_eq!(page.data, [0xE0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]);
+        // An end-of-block code before the last row is the end of the data, not damage.
+        let text = format!("{row0}{END_OF_LINE}{END_OF_LINE}");
+        let page = read_fax(&text, &fax(-1, 16, 3));
+        assert_eq!(page.rows, 1);
+        assert_eq!(page.stopped.map(|e| e.code()), Some(codes::TRUNCATED));
+    }
+
+    #[test]
+    fn the_limits_of_the_caller_still_fail_the_call() {
+        let data = bits(VERTICAL_0);
+        let mut budget = Budget::new(&Limits::small(), data.len());
+        let huge = fax(-1, 1 << 20, 1 << 20);
+        let e = decode_fax(&data, &huge, &mut budget).expect_err("too many pixels");
+        assert_eq!(e.code(), codes::LIMIT_PIXELS);
+        let mut limits = Limits::small();
+        limits.deadline = Some(Duration::ZERO);
+        let mut budget = Budget::new(&limits, data.len());
+        std::thread::sleep(Duration::from_millis(2));
+        let e = decode_fax(&data, &fax(-1, 16, 1), &mut budget).expect_err("late");
+        assert_eq!(e.code(), codes::DEADLINE);
     }
 }

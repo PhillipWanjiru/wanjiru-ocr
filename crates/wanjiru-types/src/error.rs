@@ -282,6 +282,10 @@ pub mod codes {
         DEADLINE = (L2, 11, "time limit exceeded");
         /// The frame or page asked for is not in the file.
         NO_SUCH_FRAME = (L2, 12, "no such frame");
+        /// The document is encrypted, and this build does not decrypt.
+        ENCRYPTED = (L2, 13, "encrypted document");
+        /// The page is drawn with text or vector graphics, which this build does not render.
+        NEEDS_RENDERER = (L2, 14, "page needs a renderer");
 
         /// A quality contract could not be parsed.
         CONTRACT_PARSE = (L4, 1, "contract parse error");

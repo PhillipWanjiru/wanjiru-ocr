@@ -31,7 +31,7 @@
     reason = "sample values, row geometry and table indices are bounded by the header checks (at most 16 samples of at most 16 bits, sides below 2^31) and every size is computed in u64 before it is narrowed"
 )]
 
-mod ccitt;
+pub(crate) mod ccitt;
 mod ccitt_tables;
 mod convert;
 mod ifd;

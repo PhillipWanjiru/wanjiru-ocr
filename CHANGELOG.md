@@ -27,8 +27,11 @@ once it has a release; until then every `0.x` version may change anything.
   no compression, PackBits, LZW, Deflate, CCITT run-length, Group 3 and Group 4, and JPEG; 1 to 16-bit grey, palette
   and RGB, with alpha; the horizontal predictor) that follows the PNG rules for pixels and has stable `tiff.*`
   warnings for files that are damaged but whole (a broken chain of directories, unreadable orientation, resolution
-  or ICC data, ignored extra samples, 8-bit palettes).
-- Error codes `WNJ-E1008`, `E1009` and `E2001` to `E2012` (`docs/errors.md`).
+  or ICC data, ignored extra samples, 8-bit palettes), and the embedded-stream decoders for the PDF reader: JPEG, and
+  CCITT fax with every PDF parameter (Group 3 with or without end-of-line codes, Group 4, byte alignment, `/BlackIs1`),
+  which returns the rows it could read from damaged data.
+- Error codes `WNJ-E1008`, `E1009` and `E2001` to `E2014` (`docs/errors.md`); `E2013` is an encrypted PDF and `E2014` a PDF
+  page drawn with text or vector graphics, which this build does not render.
 - Independent oracles and corpora: DEFLATE against Python's zlib on 1,200 streams and 8,192 damaged copies; PNG
   against ground truth no decoder produced (210 files) with Pillow, libpng (through OpenCV) and ImageMagick as
   witnesses; JPEG against ground truth from its own encoder and a model of libjpeg-turbo (442 files) with

@@ -33,6 +33,8 @@ the registry in `crates/wanjiru-types/src/error.rs` and write the file again:
 | `WNJ-E2010` | L2 I/O and runtime | structure limit exceeded | A structural count (tags, chunks, markers, tables or nesting) is larger than the limit allows. |
 | `WNJ-E2011` | L2 I/O and runtime | time limit exceeded | Decoding did not finish within its time limit. |
 | `WNJ-E2012` | L2 I/O and runtime | no such frame | The frame or page asked for is not in the file. |
+| `WNJ-E2013` | L2 I/O and runtime | encrypted document | The document is encrypted, and this build does not decrypt. |
+| `WNJ-E2014` | L2 I/O and runtime | page needs a renderer | The page is drawn with text or vector graphics, which this build does not render. |
 | `WNJ-E4001` | L4 orchestration | contract parse error | A quality contract could not be parsed. |
 | `WNJ-E4002` | L4 orchestration | contract invalid | A quality contract has a key or value the harness does not know. |
 | `WNJ-E4003` | L4 orchestration | duplicate document id | Two documents in one corpus share an identifier. |

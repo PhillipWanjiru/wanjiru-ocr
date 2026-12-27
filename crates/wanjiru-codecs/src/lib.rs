@@ -19,6 +19,7 @@
 
 pub mod checksum;
 pub mod decoded;
+pub mod embedded;
 pub mod exif;
 pub mod inflate;
 mod jpeg;
